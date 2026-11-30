@@ -1,106 +1,15 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-.Python
-*.egg-info/
-dist/
-build/
-.venv/
-venv/
-.env
-*.env
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*
 
-# ML / data
-ml/checkpoints/
-ml/data/pairs/*.jsonl
-ml/data/images/
-*.pt
-*.pth
-*.bin
-*.safetensors
-wandb/
-
-# FAISS indexes
-data/faiss/
-*.index
-
-# Node
-frontend/node_modules/
-frontend/.next/
-frontend/out/
-
-# Eval results (large JSON)
-eval/results/*.json
-
-# Scrapy
-scraper/*.jsonl
-scraper/*.jl
-
-# Docker
-.docker/
-
-# OS
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
-*.swp
 
-# Jupyter
-.ipynb_checkpoints/
-
-# Postgres data
-postgres_data/
-storage/postgres/
-
-#train data
-ml/arch-datasets
-ml/checkpoints/best_clip_model.pt
-ml/test-data
-# raw data
-
-.claude
-storage/data/checkpoints/*
-storage/faiss/*
-storage/images/*
-storage/postgres/*
-storage/vectors/*
-storage/metadata/*
-.env.docker.dev
-.env.docker.dev.example
-.env.example
-frontend/.env.local
-blog/*
-visquery_ingestion
-ingestion/scripts/architecture_styles.json
-ingestion/scripts/scrap-images-wikimedia.py
-backend/scripts/purge_all_data.py
-ingestion/raw_data/
-design-v2
-ingestion/test
-.playwright-mcp/
-raw_scrapped_data/*
-ml/test-api.ipynb
-storage/tmp/
-raw_scrapped_data_1
-visquery-studio
-docs/STUDIO_STRATEGY.md
-backend/fastsam-s/fastsam_s.tflite
-storage/segments/
-storage/documents/
-docs/PROPOSAL.md
-
-# eval harness local host overrides
-backend/eval/.env.local
-backend/app/mcp/.env.local
-mcp/
-.mcp.json
-ideas/
-backend/eval/.env.local.example
+.claude/worktrees/
 .claude/settings.local.json
-ml/test-api.ipynb
-storage/cache/thumbs/

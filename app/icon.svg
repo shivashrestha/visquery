@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-labelledby="title desc">
+  <title id="title">VisQuery logo</title>
+  <desc id="desc">A printer registration target enclosing overlapping cyan, magenta and yellow discs, above the VisQuery wordmark.</desc>
+
+  <rect width="1200" height="1000" fill="#F8F5F1"/>
+
+  <!-- Registration target -->
+  <g fill="none" stroke="#16171D" stroke-width="16" stroke-linecap="square">
+    <circle cx="600" cy="355" r="205"/>
+    <path d="M600 127 V185 M600 525 V583 M372 355 H430 M770 355 H828"/>
+  </g>
+
+  <!-- Three offset process-color discs -->
+  <g>
+    <circle cx="600" cy="295" r="112" fill="#00A0DC"/>
+    <circle cx="530" cy="392" r="112" fill="#E6007E" fill-opacity="0.94"/>
+    <circle cx="670" cy="392" r="112" fill="#FFDD00" fill-opacity="0.94"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="600" y="790"
+        fill="#16171D"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="164"
+        font-weight="900"
+        letter-spacing="-8"
+        text-anchor="middle">VisQuery</text>
+</svg>
