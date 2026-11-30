@@ -6,7 +6,14 @@
       "Bash(pip install *)",
       "mcp__plugin_playwright_playwright__browser_resize",
       "mcp__visquery__filter_search",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(python -c \"import fastapi\")",
+      "Bash(python -c ' *)",
+      "Bash(rm /d/dev/visquery/frontend/app/components/StudioView.tsx && echo deleted)",
+      "Bash(npx eslint *)"
+    ],
+    "additionalDirectories": [
+      "D:\\dev\\visquery\\frontend\\app\\components"
     ]
   },
   "enabledMcpjsonServers": [

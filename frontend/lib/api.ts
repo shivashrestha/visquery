@@ -201,6 +201,7 @@ export interface FacetsResponse {
   style: FacetValue[];
   building_type: FacetValue[];
   material: FacetValue[];
+  color: FacetValue[];
 }
 
 export async function getFacets(): Promise<FacetsResponse> {
@@ -510,6 +511,7 @@ export interface ArchiveSource {
   chunk_count: number;
   index_status: 'queued' | 'indexing' | 'ready' | 'failed';
   index_error: string | null;
+  summary: string | null;
 }
 
 export interface ArchiveStatus {
@@ -568,6 +570,98 @@ export async function deleteArchiveSource(sourceId: string): Promise<void> {
   if (!res.ok) {
     throw new Error(`Document delete failed (${res.status})`);
   }
+}
+
+// ── Collections (boards/lightboxes) ──────────────────────────────────────────
+export interface CollectionSummary {
+  id: string;
+  name: string;
+  description: string | null;
+  item_count: number;
+  cover_image_id: string | null;
+  created_at: string | null;
+}
+
+export interface CollectionDetail {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string | null;
+  items: import('./types').SearchResultItem[];
+}
+
+export async function listCollections(): Promise<CollectionSummary[]> {
+  const res = await fetch('/api/studio/collections', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Collections fetch failed (${res.status})`);
+  const data = (await res.json()) as { collections: CollectionSummary[] };
+  return data.collections;
+}
+
+export async function createCollection(name: string, description?: string): Promise<CollectionSummary> {
+  const res = await fetch('/api/studio/collections', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, description: description ?? null }),
+  });
+  if (!res.ok) throw new Error(`Collection create failed (${res.status})`);
+  return res.json() as Promise<CollectionSummary>;
+}
+
+export async function deleteCollection(id: string): Promise<void> {
+  const res = await fetch(`/api/studio/collections/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(`Collection delete failed (${res.status})`);
+}
+
+export async function getCollection(id: string): Promise<CollectionDetail> {
+  const res = await fetch(`/api/studio/collections/${encodeURIComponent(id)}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Collection fetch failed (${res.status})`);
+  return res.json() as Promise<CollectionDetail>;
+}
+
+export async function addToCollection(collectionId: string, imageId: string): Promise<void> {
+  const res = await fetch(`/api/studio/collections/${encodeURIComponent(collectionId)}/items`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image_id: imageId }),
+  });
+  if (!res.ok) throw new Error(`Add to collection failed (${res.status})`);
+}
+
+export async function removeFromCollection(collectionId: string, imageId: string): Promise<void> {
+  const res = await fetch(
+    `/api/studio/collections/${encodeURIComponent(collectionId)}/items/${encodeURIComponent(imageId)}`,
+    { method: 'DELETE' },
+  );
+  if (!res.ok) throw new Error(`Remove from collection failed (${res.status})`);
+}
+
+// ── Bulk library operations ───────────────────────────────────────────────────
+export async function bulkDeleteImages(imageIds: string[]): Promise<{ deleted: string[] }> {
+  const res = await fetch('/api/studio/images/bulk-delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image_ids: imageIds }),
+  });
+  if (!res.ok) throw new Error(`Bulk delete failed (${res.status})`);
+  return res.json() as Promise<{ deleted: string[] }>;
+}
+
+// ── Rights / source provenance ────────────────────────────────────────────────
+export interface RightsUpdate {
+  license?: string;
+  license_url?: string;
+  photographer?: string;
+  source_title?: string;
+  source_url?: string;
+}
+
+export async function updateImageRights(imageId: string, patch: RightsUpdate): Promise<void> {
+  const res = await fetch(`/api/studio/images/${encodeURIComponent(imageId)}/rights`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(`Rights update failed (${res.status})`);
 }
 
 export async function chatImage(imageId: string, message: string): Promise<string> {

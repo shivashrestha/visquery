@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   FileText, Presentation, Loader2, AlertCircle, Trash2,
-  Sparkles, Send, Archive, X, Layers,
+  Sparkles, Send, Archive, X, Layers, Lightbulb,
 } from 'lucide-react';
 import {
   chatArchive, deleteArchiveSource, getArchiveStatus,
@@ -142,7 +142,11 @@ export default function StudioDocuments() {
             const active = scope === d.source_id;
             const ready = d.index_status === 'ready' && d.chunk_count > 0;
             return (
-              <div key={d.source_id} className={`vqs-doc-item${active ? ' is-active' : ''}${!ready ? ' is-disabled' : ''}`}>
+              <div
+                key={d.source_id}
+                className={`vqs-doc-item${active ? ' is-active' : ''}${!ready ? ' is-disabled' : ''}`}
+                data-filetype={d.file_type}
+              >
                 <button
                   className="vqs-doc-select"
                   onClick={() => ready && setScope(d.source_id)}
@@ -198,6 +202,18 @@ export default function StudioDocuments() {
         <div className="vqs-chat-stream" ref={streamRef}>
           {msgs.length === 0 && !thinking && (
             <div className="vqs-chat-welcome">
+              {scopedDoc?.summary && (
+                <div className="vqs-doc-insight">
+                  <div className="vqs-doc-insight-head">
+                    <Lightbulb size={13} /> Auto-generated insight
+                  </div>
+                  <div className="vqs-doc-insight-body">
+                    {scopedDoc.summary.split('\n').filter(Boolean).map((line, i) => (
+                      <p key={i}>{line.replace(/^-\s*/, '')}</p>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="vqs-chat-welcome-ico"><Sparkles size={22} /></div>
               <h3>{scopedDoc ? `Ask about ${scopedDoc.title}` : 'Ask the archive'}</h3>
               <p>

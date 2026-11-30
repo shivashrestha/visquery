@@ -2,39 +2,35 @@
 
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight, ChevronRight, Database, FolderOpen,
-  Image as ImageIcon, Layers, Search as SearchIcon,
-  Upload, User as UserIcon, Globe,
+  ArrowRight, ChevronRight, Bookmark, Database,
+  Image as ImageIcon, FileText, Search as SearchIcon,
+  Upload, User as UserIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { SearchResultItem } from '@/lib/types';
-import { listImages } from '@/lib/api';
+import { listImages, listCollections, getArchiveStatus } from '@/lib/api';
 
 import type { StudioSection } from './StudioSidebar';
 
 interface StudioOverviewProps {
   user: { name: string };
   onNavigate: (section: StudioSection) => void;
-  onSearchChip: (q: string) => void;
   onOpenItem: (item: SearchResultItem) => void;
 }
 
-const QUICK_STYLES = [
-  'Brutalism', 'Beaux-Arts', 'Bauhaus', 'Achaemenid', 'Postmodern', 'Gothic Revival',
-];
-
 const ACTIONS: { id: StudioSection; icon: LucideIcon; title: string; desc: string }[] = [
-  { id: 'search',  icon: SearchIcon, title: 'Search precedents',   desc: 'Search by text or upload an image to find visual matches.' },
-  { id: 'library', icon: FolderOpen, title: 'Browse your library', desc: 'View every image you and your studio have ingested.' },
-  { id: 'sources', icon: Database,   title: 'Add image sources',   desc: 'URL, PDF, PowerPoint, video frames, or S3 bucket.' },
-  { id: 'account', icon: UserIcon,   title: 'Account & plan',      desc: 'Manage your Studio access and view usage.' },
+  { id: 'library',  icon: SearchIcon, title: 'Search & browse images', desc: 'Type a query, upload an image, or browse everything ingested.' },
+  { id: 'sources',  icon: Database,   title: 'Add image sources',      desc: 'URL, PDF, PowerPoint, video frames, or S3 bucket.' },
+  { id: 'account',  icon: UserIcon,   title: 'Account & plan',         desc: 'Manage your Studio access and view usage.' },
 ];
 
 export default function StudioOverview({
-  user, onNavigate, onSearchChip, onOpenItem,
+  user, onNavigate, onOpenItem,
 }: StudioOverviewProps) {
   const [recent, setRecent] = useState<SearchResultItem[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  const [collectionCount, setCollectionCount] = useState<number | null>(null);
+  const [docCount, setDocCount] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,14 +45,16 @@ export default function StudioOverview({
         setRecent([]);
         setTotal(0);
       });
+    listCollections().then((c) => { if (!cancelled) setCollectionCount(c.length); }).catch(() => { if (!cancelled) setCollectionCount(0); });
+    getArchiveStatus().then((s) => { if (!cancelled) setDocCount(s?.document_count ?? 0); }).catch(() => { if (!cancelled) setDocCount(0); });
     return () => { cancelled = true; };
   }, []);
 
+  // Every number here is live — no placeholder marketing stats.
   const stats: { k: string; v: string; i: LucideIcon }[] = [
     { k: total === null ? '—' : String(total), v: 'Images in library', i: ImageIcon },
-    { k: '120+', v: 'Styles recognised', i: Layers },
-    { k: '5',    v: 'Ingest methods',    i: Database },
-    { k: '1.2k', v: 'Precedents indexed', i: Globe },
+    { k: collectionCount === null ? '—' : String(collectionCount), v: 'Collections', i: Bookmark },
+    { k: docCount === null ? '—' : String(docCount), v: 'Documents indexed', i: FileText },
   ];
 
   const firstName = user.name.split(' ')[0] || 'there';
@@ -76,7 +74,7 @@ export default function StudioOverview({
         <button className="vqs-btn vqs-btn--primary" onClick={() => onNavigate('sources')}>
           <Upload size={16} /> Add image sources
         </button>
-        <button className="vqs-btn vqs-btn--ghost" onClick={() => onNavigate('search')}>
+        <button className="vqs-btn vqs-btn--ghost" onClick={() => onNavigate('library')}>
           <SearchIcon size={16} /> Search precedents
         </button>
       </div>
@@ -159,19 +157,6 @@ export default function StudioOverview({
           </div>
         </div>
       )}
-
-      <div className="vqs-quick vqs-rise">
-        <p className="vqs-eyebrow" style={{ color: 'var(--vqs-muted)', marginBottom: 14 }}>
-          Quick search
-        </p>
-        <div className="vqs-quick-chips">
-          {QUICK_STYLES.map((q) => (
-            <button key={q} className="vqs-chip" onClick={() => onSearchChip(q)}>
-              {q}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Database, FileText, FolderOpen, LayoutDashboard, Search as SearchIcon, User as UserIcon,
+  Bookmark, Database, FileText, ImageIcon, LayoutDashboard, User as UserIcon,
 } from 'lucide-react';
 
-import ResultsView from '../ResultsView';
 import LibraryView from '../LibraryView';
 import DetailView from '../DetailView';
 import Header, { type ViewName } from '../Header';
@@ -18,23 +17,40 @@ import StudioAccount from './StudioAccount';
 import StudioLanding, { type StudioUser } from './StudioLanding';
 import SourcesSection from './SourcesSection';
 import StudioDocuments from './StudioDocuments';
+import StudioCollections from './StudioCollections';
 
 import { useSearch } from '@/lib/hooks';
 import type { SearchResultItem } from '@/lib/types';
-import { analyzeEphemeral } from '@/lib/api';
+import { analyzeEphemeral, bulkDeleteImages, getFacets, type FacetValue } from '@/lib/api';
 
 import './studio.css';
 
 const NAV: StudioNavItem[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'search',   label: 'Search',   icon: SearchIcon },
-  { id: 'library',  label: 'Library',  icon: FolderOpen },
+  { id: 'library',  label: 'Images',   icon: ImageIcon },
+  { id: 'collections', label: 'Collections', icon: Bookmark },
   { id: 'sources',  label: 'Sources',  icon: Database },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'account',  label: 'Account',  icon: UserIcon },
 ];
 
 const QUICK_STYLES = ['Brutalism', 'Beaux-Arts', 'Bauhaus', 'Achaemenid', 'Postmodern'];
+
+const SWATCH_MAP: Record<string, string> = {
+  white: '#f5f4f0', cream: '#f0e6d2', beige: '#e3d5b8', tan: '#d2b48c', sand: '#e0c9a0',
+  gray: '#9b9b93', grey: '#9b9b93', charcoal: '#3a3a38', black: '#1a1a18',
+  brown: '#6b4a2f', terracotta: '#c1653a', ochre: '#c98a2d', gold: '#c9a227',
+  red: '#a3382f', orange: '#c1651f', yellow: '#d4b942', green: '#5c7255',
+  blue: '#4a6a8a', navy: '#2a3c56', teal: '#3c7a72', concrete: '#b3b0a6', stone: '#c2bba9',
+};
+
+function swatchColor(label: string): string {
+  const key = label.toLowerCase();
+  for (const [word, hex] of Object.entries(SWATCH_MAP)) {
+    if (key.includes(word)) return hex;
+  }
+  return '#a8a29e';
+}
 
 type ShellView =
   | { name: 'section'; section: StudioSection }
@@ -49,6 +65,11 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
   const [uploadAnalyzing, setUploadAnalyzing] = useState(false);
   const blobUrlRef = useRef<string | null>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const [colorFacets, setColorFacets] = useState<FacetValue[]>([]);
+
+  useEffect(() => {
+    getFacets().then((f) => setColorFacets(f.color.slice(0, 8))).catch(() => setColorFacets([]));
+  }, []);
 
   const [favItems, setFavItems] = useState<Record<string, SearchResultItem>>(() => {
     if (typeof window === 'undefined') return {};
@@ -76,7 +97,12 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
 
   const handleSearchSubmit = useCallback((q: string) => {
     search.submit(q);
-    setView({ name: 'section', section: 'search' });
+    setView({ name: 'section', section: 'library' });
+  }, [search]);
+
+  const handleColorSearch = useCallback((color: string) => {
+    search.submit(color, undefined, { color: [color] });
+    setView({ name: 'section', section: 'library' });
   }, [search]);
 
   const handleImageSearch = useCallback(async (file: File) => {
@@ -86,7 +112,7 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
     setUploadAnalyzing(true);
     const analysisPromise = analyzeEphemeral(file).catch(() => null);
     await search.submitByImage(file);
-    setView({ name: 'section', section: 'search' });
+    setView({ name: 'section', section: 'library' });
     try {
       const analysis = await analysisPromise;
       const uploadedItem: SearchResultItem = {
@@ -111,7 +137,7 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
         tags: analysis?.architecture_style_classified ? [analysis.architecture_style_classified] : [],
         ephemeral_artifacts: analysis ?? undefined,
       };
-      setView({ name: 'detail', item: uploadedItem, from: 'search' });
+      setView({ name: 'detail', item: uploadedItem, from: 'library' });
     } finally {
       setUploadAnalyzing(false);
     }
@@ -143,7 +169,6 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
   const fullbleed =
     view.name === 'detail' ||
     currentSection === 'library' ||
-    currentSection === 'search' ||
     currentSection === 'documents';
 
   return (
@@ -177,58 +202,58 @@ function Shell({ user, onLogout }: { user: StudioUser; onLogout: () => void }) {
           <StudioOverview
             user={user}
             onNavigate={goSection}
-            onSearchChip={handleSearchSubmit}
             onOpenItem={handleOpen}
           />
         )}
 
-        {currentSection === 'search' && (
-          <div className="vqs-search-page">
-            {(search.results || search.loading) ? (
-              <div className="vqs-host">
-                <ResultsView
-                  items={allResults}
-                  allItems={allResults}
-                  loading={search.loading}
-                  filters={search.filters}
-                  onFilterChange={search.updateFilters}
-                  activeFilterCount={search.activeFilterCount}
-                  onOpen={handleOpen}
-                  favs={favs}
-                  onFav={toggleFav}
-                  showAISummary
-                  query={search.query}
-                  committed={search.query}
-                  queryTerms={search.query.toLowerCase().split(/[\s,]+/).filter(Boolean)}
-                  hasMore={!!search.results && allResults.length > 0 && allResults.length % 30 === 0}
-                  onLoadMore={search.loadMore}
-                />
-              </div>
-            ) : (
-              <div className="vqs-search-empty">
-                <p>Search from the bar above — type a style, or use the image button to search by picture.</p>
-                <div className="vqs-quick-chips" style={{ justifyContent: 'center' }}>
+        {currentSection === 'library' && (
+          <div className="vqs-host vqs-images-page">
+            {!search.hasSearched && (
+              <div className="vqs-images-quickbar">
+                <span className="vqs-images-quickbar-label">Quick search</span>
+                <div className="vqs-quick-chips">
                   {QUICK_STYLES.map((s) => (
                     <button key={s} type="button" className="vqs-chip" onClick={() => handleSearchSubmit(s)}>
                       {s}
                     </button>
                   ))}
+                  {colorFacets.map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      className="vqs-chip vqs-chip--color"
+                      onClick={() => handleColorSearch(c.value)}
+                    >
+                      <span className="vqs-chip-swatch" style={{ background: swatchColor(c.value) }} />
+                      {c.value}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
-          </div>
-        )}
-
-        {currentSection === 'library' && (
-          <div className="vqs-host">
             <LibraryView
               onOpen={handleOpen}
               favs={favs}
               onFav={toggleFav}
               apiEndpoint="/api/studio/images"
+              selectable
+              onBulkDelete={async (ids) => { await bulkDeleteImages(ids); }}
+              external={search.hasSearched ? {
+                items: allResults,
+                total: search.results?.results.length ?? allResults.length,
+                loading: search.loading,
+                label: search.query ? `Results for "${search.query}"` : 'Visually similar',
+                emptyTitle: 'No matches found',
+                emptyHint: 'Try a different term, or clear search to browse the library',
+                hasMore: !!search.results && allResults.length > 0 && allResults.length % 30 === 0,
+                onLoadMore: search.loadMore,
+                onClear: () => search.clearSearch(),
+              } : undefined}
             />
           </div>
         )}
+
+        {currentSection === 'collections' && <StudioCollections onOpen={handleOpen} />}
 
         {currentSection === 'sources' && <SourcesSection />}
 

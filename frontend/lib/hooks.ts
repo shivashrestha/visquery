@@ -21,6 +21,7 @@ export const DEFAULT_FILTERS: FilterState = {
   structural_system: [],
   climate_zone: [],
   style: [],
+  color: [],
   location_country: '',
 };
 
@@ -37,6 +38,7 @@ function filtersToSearchFilters(
   if (filters.structural_system.length > 0) f.structural_system = filters.structural_system;
   if (filters.climate_zone.length > 0) f.climate_zone = filters.climate_zone;
   if (filters.style.length > 0) f.style = filters.style;
+  if (filters.color.length > 0) f.color = filters.color;
   return f;
 }
 
@@ -97,12 +99,14 @@ export function useSearch() {
   );
 
   const submit = useCallback(
-    (q: string, imgId?: string) => {
+    (q: string, imgId?: string, filterOverride?: Partial<FilterState>) => {
+      const activeFilters = filterOverride ? { ...filters, ...filterOverride } : filters;
       setQuery(q);
       setImageId(imgId);
       setPage(1);
       setResults(null);
-      runSearch(q, imgId, filters, 1);
+      if (filterOverride) setFilters(activeFilters);
+      runSearch(q, imgId, activeFilters, 1);
     },
     [filters, runSearch],
   );
@@ -157,6 +161,7 @@ export function useSearch() {
     (filters.structural_system.length > 0 ? 1 : 0) +
     (filters.climate_zone.length > 0 ? 1 : 0) +
     (filters.style.length > 0 ? 1 : 0) +
+    (filters.color.length > 0 ? 1 : 0) +
     (filters.location_country ? 1 : 0) +
     (filters.period[0] !== 0 || filters.period[1] !== 2024 ? 1 : 0);
 

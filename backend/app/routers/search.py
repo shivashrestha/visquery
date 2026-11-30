@@ -28,6 +28,7 @@ class SearchFilters(BaseModel):
     climate_zone: Optional[list[str]] = None
     structural_system: Optional[list[str]] = None
     style: Optional[list[str]] = None
+    color: Optional[list[str]] = None
 
 
 class SearchRequest(BaseModel):
@@ -79,6 +80,19 @@ def get_facets(db: Session = Depends(get_db)) -> dict:
         LIMIT 30
     """)).fetchall()
 
+    color_rows = db.execute(sa_text("""
+        SELECT
+            lower(replace(c, '_', ' ')) AS val,
+            COUNT(*) AS cnt
+        FROM images, jsonb_array_elements_text(
+            COALESCE(artifacts_json->'color_palette'->'dominant', '[]'::jsonb)
+        ) AS c
+        WHERE ingest_status = 'ready'
+        GROUP BY val
+        ORDER BY cnt DESC
+        LIMIT 24
+    """)).fetchall()
+
     def to_list(rows):
         return [{"value": r[0], "count": int(r[1])} for r in rows if r[0]]
 
@@ -86,6 +100,7 @@ def get_facets(db: Session = Depends(get_db)) -> dict:
         "style": to_list(style_rows),
         "building_type": to_list(btype_rows),
         "material": to_list(mat_rows),
+        "color": to_list(color_rows),
     }
 
 

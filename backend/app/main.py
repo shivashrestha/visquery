@@ -20,7 +20,7 @@ from prometheus_client import (
 )
 
 from app.config import get_settings
-from app.routers import admin, images, search, contact, sources, segment, reports, archive
+from app.routers import admin, images, search, contact, sources, segment, reports, archive, collections
 
 structlog.configure(
     processors=[
@@ -95,6 +95,7 @@ async def lifespan(app: FastAPI):
     import app.models.segment  # noqa: F401 — register ImageSegment on Base
     import app.models.report   # noqa: F401 — register Report on Base
     import app.models.document # noqa: F401 — register DocSource/DocChunk on Base
+    import app.models.collection # noqa: F401 — register Collection/CollectionItem on Base
 
     settings = get_settings()
     engine = _get_engine(settings)
@@ -200,6 +201,7 @@ def create_app() -> FastAPI:
     app.include_router(segment.router, prefix="/api")
     app.include_router(reports.router, prefix="/api")
     app.include_router(archive.router, prefix="/api")
+    app.include_router(collections.router, prefix="/api")
 
     @app.get("/health")
     async def health() -> dict:

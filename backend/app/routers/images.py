@@ -6,6 +6,7 @@ import io
 import json
 import uuid
 from pathlib import Path
+from typing import Optional
 
 import redis
 import structlog
@@ -38,6 +39,18 @@ class UploadResponse(BaseModel):
 class ImageChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=1500)
     history: list[dict] = Field(default_factory=list)
+
+
+class BulkDeleteRequest(BaseModel):
+    image_ids: list[uuid.UUID] = Field(..., min_length=1, max_length=200)
+
+
+class RightsUpdateRequest(BaseModel):
+    license: Optional[str] = None
+    license_url: Optional[str] = None
+    photographer: Optional[str] = None
+    source_title: Optional[str] = None
+    source_url: Optional[str] = None
 
 
 class EphemeralChatRequest(BaseModel):
@@ -189,6 +202,61 @@ def list_images(
         })
 
     return {"results": results, "total": total, "skip": skip, "limit": limit}
+
+
+@router.delete("/images/bulk")
+def bulk_delete_images(
+    request: Request,
+    payload: BulkDeleteRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Bulk-delete library images (own-only when a Studio owner is set)."""
+    owner = request.headers.get("X-Studio-Owner") or None
+    q = db.query(Image).filter(Image.id.in_(payload.image_ids))
+    if owner:
+        q = q.filter(Image.owner == owner)
+    rows = q.all()
+    deleted_ids = [str(img.id) for img in rows]
+
+    # FAISS entries for deleted images are left in place — the index has no
+    # cheap removal path, and downstream retrieval already skips any hit
+    # whose DB row is gone (see retrieval.py / _fetch_result_metadata).
+    for img in rows:
+        try:
+            Path(img.storage_path).unlink(missing_ok=True)
+        except Exception as exc:
+            logger.warning("bulk_delete_file_failed", image_id=str(img.id), error=str(exc))
+        db.delete(img)
+    db.commit()
+
+    return {"deleted": deleted_ids, "requested": len(payload.image_ids)}
+
+
+@router.patch("/images/{image_id}/rights")
+def update_image_rights(
+    image_id: uuid.UUID,
+    payload: RightsUpdateRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Edit provenance/rights metadata — license, photographer, source attribution."""
+    image = db.query(Image).filter(Image.id == image_id).first()
+    if image is None:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
+        setattr(image, field, value)
+    db.commit()
+    db.refresh(image)
+
+    return {
+        "image_id": str(image.id),
+        "license": image.license,
+        "license_url": image.license_url,
+        "photographer": image.photographer,
+        "source_title": image.source_title,
+        "source_url": image.source_url,
+    }
 
 
 @router.get("/images/{image_id}/status")

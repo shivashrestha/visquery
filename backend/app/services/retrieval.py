@@ -122,6 +122,13 @@ def _apply_filters(
             *[meta_style.ilike(f"%{v}%") for v in style_lower],
         ))
 
+    # Color/vibe: matched against artifacts_json.color_palette.dominant (VLM-extracted)
+    color = filters.get("color")
+    if color:
+        color_lower = [v.lower().replace("_", " ") for v in color]
+        dominant_text = func.lower(func.replace(Image.artifacts_json["color_palette"]["dominant"].astext, "_", " "))
+        q = q.filter(or_(*[dominant_text.ilike(f"%{v}%") for v in color_lower]))
+
     kept = {str(r.id) for r in q.all()}
     return [i for i in candidate_ids if i in kept]
 

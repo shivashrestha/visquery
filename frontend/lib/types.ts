@@ -9,6 +9,7 @@ export interface SearchRequest {
     structural_system?: string[];
     climate_zone?: string[];
     style?: string[];
+    color?: string[];
   };
   config?: string;
 }
@@ -165,6 +166,7 @@ export type FilterState = {
   structural_system: string[];
   climate_zone: string[];
   style: string[];
+  color: string[];
   location_country: string;
 };
 

@@ -13,6 +13,8 @@ import SegmentPanel from './SegmentPanel';
 import ImageEditPanel from './ImageEditPanel';
 import ReportView from './ReportView';
 import ImageFullscreen from './ImageFullscreen';
+import AddToCollectionMenu from './AddToCollectionMenu';
+import RightsEditor from './RightsEditor';
 import { chatImage, chatEphemeral, chatArchive, getArchiveStatus } from '@/lib/api';
 
 interface DetailViewProps {
@@ -392,6 +394,9 @@ export default function DetailView({
               <Heart size={12} fill={fav ? 'currentColor' : 'none'} />
               {fav ? 'Saved' : 'Save'}
             </motion.button>
+            {archiveEnabled && !item.image_id.startsWith('ephemeral-') && (
+              <AddToCollectionMenu imageId={item.image_id} />
+            )}
             <motion.button
               className="btn-ghost btn-artifacts"
               onClick={() => setArtifactsOpen(true)}
@@ -531,14 +536,18 @@ export default function DetailView({
             </div>
           )}
 
-          {item.source.photographer && (
-            <div className="detail-section">
-              <h4>Photography</h4>
-              <dl className="detail-meta-list">
-                <dt>Credit</dt>
-                <dd>{item.source.photographer}</dd>
-              </dl>
-            </div>
+          {archiveEnabled && !item.image_id.startsWith('ephemeral-') ? (
+            <RightsEditor item={item} />
+          ) : (
+            item.source.photographer && (
+              <div className="detail-section">
+                <h4>Photography</h4>
+                <dl className="detail-meta-list">
+                  <dt>Credit</dt>
+                  <dd>{item.source.photographer}</dd>
+                </dl>
+              </div>
+            )
           )}
 
           {(item.tags ?? []).length > 0 && (

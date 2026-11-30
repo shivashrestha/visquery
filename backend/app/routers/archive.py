@@ -69,6 +69,7 @@ async def archive_status(
             "chunk_count": r.chunk_count,
             "index_status": r.index_status,
             "index_error": r.index_error,
+            "summary": r.summary,
         }
         for r in rows
     ]

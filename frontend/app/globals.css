@@ -1012,7 +1012,8 @@
   opacity: 0;
   transform: scale(0.6);
 }
-.card:hover .card-corners span {
+.card:hover .card-corners span,
+.pin-card:hover .card-corners span {
   opacity: 1;
   transform: scale(1);
 }
@@ -2573,10 +2574,13 @@
   text-transform: uppercase;
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Pinterest / Masonry grid â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Masonry plate wall â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Same blueprint-plate grammar as the search grid (corner ticks, mono
+   plate numbers, serif italic titles) carried into a Pinterest/Lummi-style
+   variable-height wall â€” one visual system across every image surface. */
 .masonry-grid {
   columns: 4;
-  column-gap: 12px;
+  column-gap: 8px;
 }
 @media (max-width: 1200px) { .masonry-grid { columns: 3; } }
 @media (max-width: 800px)  { .masonry-grid { columns: 2; } }
@@ -2584,7 +2588,7 @@
 
 .pin-card {
   break-inside: avoid;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -2592,45 +2596,122 @@
 }
 .pin-img {
   position: relative;
-  border-radius: 3px;
+  border-radius: 2px;
   overflow: hidden;
   transition: box-shadow .25s ease;
 }
 .pin-card:hover .pin-img {
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.10);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
 }
 .pin-img img {
-  border-radius: 3px;
+  border-radius: 2px;
   display: block;
   transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.5s ease;
   will-change: transform;
 }
 .pin-card:hover .pin-img img {
-  transform: scale(1.05);
+  transform: scale(1.045);
   filter: brightness(1.04);
 }
+
+/* Scrim: quiet by default, states the essentials on hover/focus (desktop) —
+   title stays legible below the image at all times for touch users. */
+.pin-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 20px 9px 8px;
+  background: linear-gradient(to top, oklch(0.18 0.03 265 / 0.82), transparent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .22s ease, transform .22s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.pin-card:hover .pin-scrim,
+.pin-card:focus-within .pin-scrim { opacity: 1; transform: translateY(0); }
+.pin-scrim-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pin-scrim-tag {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: oklch(1 0 0 / 0.14);
+  border: 1px solid oklch(1 0 0 / 0.28);
+  border-radius: 20px;
+  padding: 2px 7px;
+}
+
+.pin-plate-num {
+  position: absolute;
+  top: 7px; left: 7px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: oklch(0.18 0.03 265 / 0.55);
+  border-radius: 20px;
+  padding: 2px 6px;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.pin-card:hover .pin-plate-num,
+.pin-card:focus-within .pin-plate-num { opacity: 1; }
+
 .pin-fav {
   position: absolute;
   top: 7px; right: 7px;
   opacity: 0;
   transition: opacity .15s;
+  z-index: 3;
 }
 .pin-card:hover .pin-fav,
 .pin-fav.on { opacity: 1; }
+.pin-card.is-selected .pin-img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pin-card.is-selected .pin-fav { opacity: 1; color: var(--accent); }
+.pin-card:focus-visible { outline: none; }
+.pin-card:focus-visible .pin-img { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+.lib-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.lib-bulkbar-danger { color: #b91c1c; }
+.lib-bulkbar-danger:disabled { opacity: 0.5; cursor: default; }
 .pin-meta {
-  padding: 7px 2px 4px;
+  padding: 8px 2px 4px;
 }
 .pin-title {
-  font-family: var(--sans);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  font-weight: 400;
+  font-style: italic;
   margin: 0 0 2px;
   color: var(--ink);
-  line-height: 1.35;
+  line-height: 1.32;
 }
 .pin-sub {
-  font-family: var(--sans);
-  font-size: 0.78rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
   margin: 0 0 4px;
 }

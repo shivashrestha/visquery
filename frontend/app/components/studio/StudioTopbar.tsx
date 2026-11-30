@@ -43,7 +43,7 @@ export default function StudioTopbar({
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
     const term = q.trim();
-    if (!term) { onNavigate('search'); return; }
+    if (!term) { onNavigate('library'); return; }
     onSearch(term);
     setQ('');
   }

@@ -26,6 +26,7 @@ class DocSource(Base):
     chunk_count  = Column(Integer, nullable=False, server_default=sql_text("0"))
     index_status = Column(Text, nullable=False, server_default=sql_text("'queued'"))  # queued | indexing | ready | failed
     index_error  = Column(Text, nullable=True)
+    summary      = Column(Text, nullable=True)     # LLM-generated key-points digest, set once indexing completes
     owner        = Column(Text, nullable=True)    # studio user email; NULL = public/seeded
     created_at   = Column(TIMESTAMP(timezone=True), server_default=sql_text("NOW()"))
 

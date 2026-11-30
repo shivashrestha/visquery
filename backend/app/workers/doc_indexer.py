@@ -101,6 +101,39 @@ def chunk_pages(pages: list[tuple[int, str]]) -> list[tuple[int, int, str]]:
     return chunks
 
 
+SUMMARY_CHAR_BUDGET = 12000  # keep the digest prompt small/fast — enough for a firm-level overview
+
+
+def _generate_summary(src_title: str, chunks: list[tuple[int, int, str]]) -> Optional[str]:
+    """NotebookLM-style auto insight: key points, entities, and dates extracted
+    from the document text, generated once at index time (not on-demand chat).
+    Best-effort — a failed summary never fails the indexing job.
+    """
+    text = ""
+    for _, _, chunk_text in chunks:
+        if len(text) + len(chunk_text) > SUMMARY_CHAR_BUDGET:
+            break
+        text += chunk_text + "\n"
+    if not text.strip():
+        return None
+
+    try:
+        from app.services.llm import complete
+        system = (
+            "You extract a short insight digest from a document for a design/architecture firm's archive. "
+            "Given raw excerpts, produce 3-6 bullet points covering: the document's purpose, key facts "
+            "(projects, clients, materials, dates, figures), and anything a colleague searching the archive "
+            "would want to know before opening the full file.\n"
+            "\n"
+            "Format: plain bullet lines starting with '- ', no headers, no preamble, no markdown bold."
+        )
+        user = f"Document: {src_title}\n\nExcerpts:\n{text}"
+        return complete(system=system, user=user, temperature=0.2, max_tokens=350).strip() or None
+    except Exception as exc:
+        logger.warning("doc_summary_generation_failed", title=src_title, error=str(exc))
+        return None
+
+
 def index_document(source_id: str) -> dict[str, Any]:
     """Extract, chunk, embed and persist text for one doc_sources row.
 
@@ -153,6 +186,7 @@ def index_document(source_id: str) -> dict[str, Any]:
             pass
 
         embeddings = embed_passages([c[2] for c in chunks]) if chunks else None
+        summary = _generate_summary(src_title=Path(storage_path).stem, chunks=chunks) if chunks else None
 
         with Session() as db:
             db.query(DocChunk).filter(DocChunk.source_id == uuid.UUID(source_id)).delete()
@@ -170,9 +204,10 @@ def index_document(source_id: str) -> dict[str, Any]:
             src.chunk_count = len(chunks)
             src.index_status = "ready"
             src.index_error = None
+            src.summary = summary
             db.commit()
 
-        log.info("doc_index_complete", chunks=len(chunks))
+        log.info("doc_index_complete", chunks=len(chunks), has_summary=bool(summary))
         return {"status": "ok", "source_id": source_id, "chunks": len(chunks)}
 
     except Exception as exc:
