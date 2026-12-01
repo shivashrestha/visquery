@@ -1,7 +1,10 @@
-// VisQuery's mark: a printer's registration target. The three inks only make a picture when
-// they line up on this target, and a target is also what a query aims at.
+// VisQuery's mark: a frame split by a wipe. On the left the picture, solid; on the right the
+// transparency checkerboard every designer knows from a cut-out, where a model has taken
+// something away. The wipe handle is the one spot of accent colour.
 
 export default function Mark({ size = 22, title }: { size?: number; title?: string }) {
+  const cells: [number, number][] = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) if ((r + c) % 2 === 0) cells.push([12 + c * 5, 2 + r * 5]);
   return (
     <svg
       width={size}
@@ -12,11 +15,13 @@ export default function Mark({ size = 22, title }: { size?: number; title?: stri
       aria-label={title}
       className="mark"
     >
-      <circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 0.75v22.5M0.75 12h22.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 12V4.75A7.25 7.25 0 0 1 19.25 12Z" fill="var(--c)" style={{ mixBlendMode: 'multiply' }} />
-      <path d="M12 12h7.25A7.25 7.25 0 0 1 12 19.25Z" fill="var(--m)" style={{ mixBlendMode: 'multiply' }} />
-      <path d="M12 12v7.25A7.25 7.25 0 0 1 4.75 12Z" fill="var(--y)" style={{ mixBlendMode: 'multiply' }} />
+      <rect x="2" y="2" width="10" height="20" fill="currentColor" />
+      {cells.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="5" height="5" fill="currentColor" opacity="0.3" />
+      ))}
+      <rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path className="mark-wipe" d="M12 0v24" stroke="var(--wipe-colour)" strokeWidth="1.75" />
+      <circle className="mark-wipe" cx="12" cy="12" r="2.6" fill="var(--wipe-colour)" />
     </svg>
   );
 }

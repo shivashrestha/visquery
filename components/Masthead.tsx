@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Mark from '@/components/Mark';
+import CommandPalette, { openPalette } from '@/components/plan/CommandPalette';
 import { clearPicture, setPicture, usePicture } from '@/lib/picture';
 import { platesFor } from '@/lib/plates';
 import { VERBS } from '@/lib/verbs';
@@ -17,6 +18,7 @@ import { VERBS } from '@/lib/verbs';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const PAGES = [
+  { href: '/#plan', label: 'Plan a job' },
   { href: '/#start', label: 'Start here' },
   { href: '/#how', label: 'How it works' },
   { href: '/about', label: 'About' },
@@ -34,7 +36,11 @@ export default function Masthead() {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [isMac, setIsMac] = useState(true);
+  useEffect(() => {
+    setMounted(true);
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
+  }, []);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -204,6 +210,20 @@ export default function Masthead() {
         </nav>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="find-btn"
+            onClick={() => openPalette()}
+            aria-label="Find a tool or plan a job"
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            <span>Find a tool</span>
+            <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
           {pictureControl}
           <button
             type="button"
@@ -220,6 +240,7 @@ export default function Masthead() {
       </div>
 
       {mounted && createPortal(sheetEl, document.body)}
+      <CommandPalette />
     </motion.header>
   );
 }

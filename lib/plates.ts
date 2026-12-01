@@ -2,6 +2,7 @@
 // real model in the visitor's browser, plus the internals, lineage and a
 // small measurement built around it.
 
+import type { PassKind } from './passes';
 import type { Verb } from './verbs';
 import art from './plate-art.json';
 
@@ -9,10 +10,12 @@ export type PlateStatus = 'live' | 'soon';
 
 export interface PlateArt {
   verb: Verb;
-  /** Sample photo (public/samples) the plate's halftone is drawn from. */
+  /** Sample photo (public/samples) the plate's picture is drawn from. */
   sample: string;
   /** Crop centre, 0..1 on each axis. */
   focus: [number, number];
+  /** The preview pass shown beside the photo in the plate's picture (lib/passes.ts). */
+  pass: PassKind;
 }
 
 export interface Plate {

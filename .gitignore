@@ -13,3 +13,7 @@ Thumbs.db
 
 .claude/worktrees/
 .claude/settings.local.json
+
+# API env (server/.env.example stays tracked)
+!server/.env.example
+server/dist/

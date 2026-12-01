@@ -1,21 +1,20 @@
 'use client';
 
-// The home page opens as one scroll story. A photo, drawn as a live CMYK halftone, stays pinned
-// while four short steps scroll past: the introduction, then Read, Create and Explore. Each step
-// re-forms the same dots. Visitors can drop in their own photo at any point; it then becomes
-// "your picture" in every tool.
+// The home page opens as one scroll story. A picture stays pinned in a viewer while four short
+// steps scroll past: the introduction, then Read, Create and Explore. Each step switches the pass
+// on the far side of the wipe (segments, noise, relief). Visitors can drop in their own photo at
+// any point; it then becomes "your picture" in every tool.
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence, motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Viewer from '@/components/hero/Viewer';
 import RevealText from '@/components/motion/RevealText';
 import { platesFor } from '@/lib/plates';
 import { setPicture, usePicture } from '@/lib/picture';
 import { SAMPLES } from '@/lib/samples';
+import { passFor, type PassKind } from '@/lib/passes';
 import { getVerb, type Verb } from '@/lib/verbs';
-
-const Field = dynamic(() => import('@/components/hero/Field'), { ssr: false });
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const START = Math.max(0, SAMPLES.findIndex((s) => s.file.startsWith('mudejar')));
@@ -42,27 +41,14 @@ const STEPS: { id: 'intro' | Verb; verb: Verb; title: string; body: string }[] =
   },
 ];
 
-function useMedia(query: string) {
-  const [match, setMatch] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    setMatch(m.matches);
-    const on = () => setMatch(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, [query]);
-  return match;
-}
-
 export default function Story() {
   const [active, setActive] = useState(0);
   const [sample, setSample] = useState(START);
   const [useMine, setUseMine] = useState(true);
   const [failed, setFailed] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [chosen, setChosen] = useState<{ step: number; pass: PassKind } | null>(null);
   const picture = usePicture();
-  const dark = useMedia('(prefers-color-scheme: dark)');
-  const still = useMedia('(prefers-reduced-motion: reduce)');
   const reduce = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -94,8 +80,11 @@ export default function Story() {
   const info = getVerb(verb);
   const showingMine = !!picture && useMine;
   const s = SAMPLES[sample];
-  const src = showingMine ? picture!.url : `/hero/${s.file.replace(/\.jpg$/, '')}.bin`;
+  const src = showingMine ? picture!.url : `/samples/${s.file}`;
   const name = showingMine ? 'Your picture' : s.name;
+  // Each step shows its verb's pass; a tab the visitor picks holds until the next step.
+  const pass: PassKind = chosen && chosen.step === active ? chosen.pass : active === 0 ? 'segments' : passFor[verb];
+  const onViewerError = useCallback(() => setFailed(true), []);
 
   const choose = (files: FileList | null) => {
     const f = files && Array.from(files).find((x) => x.type.startsWith('image/'));
@@ -127,9 +116,9 @@ export default function Story() {
         <div className="story-stage">
           {failed ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="hero-fallback" src={showingMine ? picture!.url : `/samples/${s.file}`} alt={name} />
+            <img className="hero-fallback" src={src} alt={name} />
           ) : (
-            <Field key={src} src={src} verb={verb} dark={dark} reducedMotion={still} onReady={(ok) => !ok && setFailed(true)} />
+            <Viewer src={src} name={name} pass={pass} onPass={(p) => setChosen({ step: active, pass: p })} onError={onViewerError} />
           )}
 
           <nav className="story-rail" aria-label="Story steps">
@@ -152,7 +141,7 @@ export default function Story() {
           <AnimatePresence>
             {dragging && (
               <motion.div className="drop-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                Drop to print your photo
+                Drop to pull your photo apart
               </motion.div>
             )}
           </AnimatePresence>
@@ -161,13 +150,13 @@ export default function Story() {
         <div className="story-caption">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
-              key={`${verb}-${name}`}
+              key={verb + active}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25, ease: EASE }}
             >
-              <b>{name}</b>, {dark ? info.captionDark : info.caption}
+              {active === 0 ? 'Drag across the picture to compare. Drop your own photo on it to use that instead.' : info.lede}
             </motion.p>
           </AnimatePresence>
           <div className="story-caption-actions">
@@ -199,7 +188,7 @@ export default function Story() {
           >
             {i === 0 ? (
               <div className="intro">
-                <RevealText as="h1" className="intro-title" text="AI tools for your pictures, running on your own device." stagger={0.06} />
+                <RevealText as="h1" className="intro-title" text="Pull any picture apart." stagger={0.08} />
                 <motion.div
                   className="intro-body"
                   initial={reduce ? false : { opacity: 0, y: 14 }}
@@ -207,11 +196,11 @@ export default function Story() {
                   transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
                 >
                   <p className="intro-lede">
-                    Remove backgrounds, turn photos into 3D, select objects and check AI captions. Made for designers,
-                    architects, photographers and students.
+                    Cut-outs, masks, depth and captions you can check, from open AI models running in your browser.
+                    Made for art directors, designers and anyone whose work is pictures.
                   </p>
                   <p className="intro-note">
-                    Free, with no sign-up. Every model runs in your browser, so your pictures are never uploaded.
+                    Free, with no sign-up. Client work and unreleased shots stay on this device: nothing is uploaded.
                   </p>
                   <div className="intro-actions">
                     <button type="button" className="btn btn-lg" onClick={() => fileInput.current?.click()}>
@@ -224,7 +213,7 @@ export default function Story() {
                   </div>
                   <p className="scroll-hint" aria-hidden="true">
                     <i />
-                    Scroll to see how a machine reads a picture
+                    Scroll to see what each kind of tool does
                   </p>
                 </motion.div>
               </div>

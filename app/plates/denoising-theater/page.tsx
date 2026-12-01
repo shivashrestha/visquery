@@ -8,7 +8,6 @@ const plate = getPlate('denoising-theater');
 export const metadata: Metadata = {
   title: `Plate ${plate.no}: ${plate.title}`,
   description: plate.summary,
-  openGraph: { images: [{ url: `/og/${plate.slug}.jpg`, width: 1200, height: 630, alt: '' }] },
 };
 
 export default function Page() {

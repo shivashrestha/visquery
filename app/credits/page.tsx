@@ -23,7 +23,9 @@ const LIBS = [
   ['Spark', 'World Labs', 'MIT'],
   ['Motion', 'Motion Division', 'MIT'],
   ['Next.js and React', 'Vercel and Meta', 'MIT'],
-  ['Archivo', 'Omnibus-Type', 'SIL Open Font License'],
+  ['Ollama (job planner, on VisQuery’s server)', 'Ollama', 'MIT'],
+  ['Hono (VisQuery API)', 'Yusuke Wada and contributors', 'MIT'],
+  ['Funnel Display and Funnel Sans', 'NoirBlancRouge', 'SIL Open Font License'],
   ['JetBrains Mono', 'JetBrains', 'SIL Open Font License'],
 ];
 

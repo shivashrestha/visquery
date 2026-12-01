@@ -1,0 +1,36 @@
+# VisQuery API on the VPS. The site itself is static and deploys separately (Vercel); it calls
+# this service at NEXT_PUBLIC_API_URL. Put a reverse proxy with TLS in front (see README).
+#
+#   cp server/.env.example server/.env   # then fill it in
+#   docker compose up -d --build
+
+name: visquery
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: visquery-api:latest
+    env_file: server/.env
+    ports:
+      # Loopback only: the reverse proxy on the host forwards api.visquery.com here.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -717,9 +717,9 @@ function Stage(props: {
               d[o + 1] = 255;
               d[o + 2] = 255;
             } else {
-              d[o] = d[o] * 0.5 + 180 * 0.5;
-              d[o + 1] = d[o + 1] * 0.5 + 83 * 0.5;
-              d[o + 2] = d[o + 2] * 0.5 + 9 * 0.5;
+              d[o] = d[o] * 0.5 + 91 * 0.5;
+              d[o + 1] = d[o + 1] * 0.5 + 87 * 0.5;
+              d[o + 2] = d[o + 2] * 0.5 + 255 * 0.5;
             }
           } else {
             d[o] *= 0.55;
@@ -734,7 +734,7 @@ function Stage(props: {
     for (const p of points) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = p.label ? '#00a0dc' : '#16171d';
+      ctx.fillStyle = p.label ? '#5b57ff' : '#000000';
       ctx.fill();
       ctx.lineWidth = Math.max(2, r / 3);
       ctx.strokeStyle = '#ffffff';

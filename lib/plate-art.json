@@ -1,10 +1,10 @@
 {
-  "embedding-space": { "verb": "read", "sample": "ottoman-ribbed-dome.jpg", "focus": [0.5, 0.45] },
-  "segment-and-search": { "verb": "read", "sample": "neoclassical-corinthian-facade.jpg", "focus": [0.5, 0.4] },
-  "caption-trust": { "verb": "read", "sample": "caucasian-vernacular-balconies.jpg", "focus": [0.5, 0.5] },
-  "research-radar": { "verb": "read", "sample": "second-empire-mansard-paris.jpg", "focus": [0.5, 0.3] },
-  "background-removal": { "verb": "create", "sample": "mudejar-revival-seville-dome.jpg", "focus": [0.5, 0.35] },
-  "denoising-theater": { "verb": "create", "sample": "beaux-arts-cornice-detail.jpg", "focus": [0.5, 0.5] },
-  "photo-to-3d": { "verb": "explore", "sample": "gothic-revival-tibidabo-spires.jpg", "focus": [0.5, 0.35] },
-  "splat-gallery": { "verb": "explore", "sample": "mudejar-revival-seville-dome.jpg", "focus": [0.5, 0.75] }
+  "embedding-space": {"verb": "read", "sample": "ottoman-ribbed-dome.jpg", "focus": [0.5, 0.45], "pass": "palette"},
+  "segment-and-search": {"verb": "read", "sample": "neoclassical-corinthian-facade.jpg", "focus": [0.5, 0.4], "pass": "segments"},
+  "caption-trust": {"verb": "read", "sample": "caucasian-vernacular-balconies.jpg", "focus": [0.5, 0.5], "pass": "palette"},
+  "research-radar": {"verb": "read", "sample": "second-empire-mansard-paris.jpg", "focus": [0.5, 0.3], "pass": "edges"},
+  "background-removal": {"verb": "create", "sample": "mudejar-revival-seville-dome.jpg", "focus": [0.5, 0.35], "pass": "edges"},
+  "denoising-theater": {"verb": "create", "sample": "beaux-arts-cornice-detail.jpg", "focus": [0.5, 0.5], "pass": "noise"},
+  "photo-to-3d": {"verb": "explore", "sample": "gothic-revival-tibidabo-spires.jpg", "focus": [0.5, 0.35], "pass": "relief"},
+  "splat-gallery": {"verb": "explore", "sample": "mudejar-revival-seville-dome.jpg", "focus": [0.5, 0.75], "pass": "segments"}
 }

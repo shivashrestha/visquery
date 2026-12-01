@@ -1,5 +1,6 @@
 import DeviceCard from '@/components/DeviceCard';
 import Paths from '@/components/home/Paths';
+import PlanBand from '@/components/home/PlanBand';
 import Story from '@/components/home/Story';
 import Tools from '@/components/home/Tools';
 import { LAYERS } from '@/lib/layers';
@@ -16,6 +17,7 @@ export default function Home() {
     <>
       <Story />
       <Tools />
+      <PlanBand />
       <Paths />
 
       <section id="how" className="home-band" aria-labelledby="how-title">

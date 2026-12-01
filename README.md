@@ -2,7 +2,8 @@
 
 An atlas of machines that see: interactive plates on modern multimedia AI. Every plate runs a real
 model **in the visitor's browser** (WebGPU, with a WASM fallback), so the Lab needs no inference
-server and images never leave the visitor's device.
+server and images never leave the visitor's device. A thin server layer only plans jobs across the
+tools and refreshes the research feed (see Server).
 
 Each plate has four layers:
 
@@ -15,65 +16,100 @@ Each plate has four layers:
 
 ## Who it is for
 
-**People who work with pictures**: designers, architects, photographers and design or computer-science
-students. They want **free AI tools that never upload their work**, and a way to see what a model does
-before trusting it. Copy leads with the task in their words ("Remove a background"), then the model.
+**Art directors, designers and photographers**, plus architects and design or computer-science
+students: people whose work is pictures. They want **free AI tools that never upload their work**, and a
+way to see what a model does before trusting it. Copy leads with the task in their words ("Remove a
+background"), then the model.
 
 ## How the site works (UX)
 
-1. **Scroll story** (`components/home/Story.tsx`). The hero photo stays pinned as a live halftone
-   while four steps scroll past: the introduction, then Read, Create and Explore. Each step re-forms the
-   dots, and a rail and a progress bar show where you are. Visitors can drop their own photo in at any point.
+1. **Scroll story** (`components/home/Story.tsx`). A viewer stays pinned while four steps scroll past:
+   the introduction, then Read, Create and Explore. Each step switches the pass on the far side of the
+   wipe. Drag across the picture to move the wipe; an info bar reads the pixel under the pointer on both
+   sides. Visitors can drop their own photo on it at any point.
 2. **Your picture** (`lib/picture.ts`). A photo brought once (home page or any tool) is kept in this
-   browser's IndexedDB and is never uploaded. The masthead shows it, every tool tile is reprinted from
-   it, and each tool's `<Dropzone>` adds it automatically once the model is ready.
-3. **Tools** (`components/home/Tools.tsx`): a task-first grid with a verb filter (sliding pill,
-   spring layout re-flow). Hovering a tile knocks its two ink plates out of register.
-4. **Start here** (`components/home/Paths.tsx`): three routes of three tools each, one per audience.
-5. Motion uses [Motion](https://motion.dev) (`motion/react`): word-mask text reveals
-   (`components/motion/RevealText.tsx`), a page fade on every route (`app/template.tsx`), a masthead
-   that hides while scrolling down, and a sliding marker in each plate's index. `MotionConfig
-   reducedMotion="user"` turns it all off for visitors who ask for less motion.
+   browser's IndexedDB and is never uploaded. The masthead shows it, every tool tile is redrawn from it,
+   and each tool's `<Dropzone>` adds it automatically once the model is ready.
+3. **Tools** (`components/home/Tools.tsx`): a task-first grid with a verb filter. Each tile is an
+   artboard; hovering or focusing it selects it (pass-coloured frame, corner handles, its pass name)
+   and slides the wipe to show more of the pass.
+4. **Plan a job** (`components/home/PlanBand.tsx`, and **Find a tool**, `⌘K` / `Ctrl K` / `/`, in
+   `components/plan/CommandPalette.tsx`): type a task to jump to a tool, or paste a brief and get the
+   tools in order, each with why and what to check. Plans can be copied as Markdown.
+5. **Start here** (`components/home/Paths.tsx`): three routes of three tools each, one per audience.
+6. Motion uses [Motion](https://motion.dev) (`motion/react`): one entrance (the hero wipe sweeps in),
+   word-mask headline reveals, a page fade on every route, a masthead that hides while scrolling down.
+   `MotionConfig reducedMotion="user"` turns it all off for visitors who ask for less motion.
 
-## Design: registration
+## Design: passes
 
 VisQuery means *vision query*: you **read**, **create** and **explore** pictures with AI. The identity
-borrows from printing, where three ink plates line up ("register") to make one picture.
+borrows from compositing, where one picture is pulled apart into passes (a matte, depth, an ID matte
+with one flat colour per object), and from the designer's canvas: a neutral grey board holding white
+artboards. Every picture on the site is shown as the photo and a pass, split by a wipe.
 
-| Token | Value | Use |
-|---|---|---|
-| Paper | `#f8f5f1` | page, the v1 parchment (dark theme: v1 ink blue `#0f172a`) |
-| Key | `#16171d` | text, rules, the black ink |
-| Cyan | `#00a0dc` | **Read** (text-safe accent `#0073a6`) |
-| Magenta | `#e6007e` | **Create** (text-safe accent `#c2006a`) |
-| Yellow | `#ffdd00` | **Explore** (text-safe accent `#7a6100`) |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Canvas `--bg` | `#e6e6e3` | `#1c1c1d` | the page |
+| Artboard `--paper` | `#ffffff` | `#2a2a2c` | panels, the viewer, tool frames |
+| Ink `--ink` | `#000000` | `#f4f4f2` | text, primary buttons |
+| Matte blue `--matte` | `#5b57ff` | same | **Read**, selection, focus (text-safe `#3d39e6` / `#a3a0ff`) |
+| Key green `--key` | `#00b140` | same | **Create** (text-safe `#006b2b` / `#3fd67a`) |
+| Marker orange `--marker` | `#ff5b14` | same | **Explore** (text-safe `#a83800` / `#ff8a52`) |
 
-- Inks are for fills and marks only; text stays in ink tones. Each plate page sets `data-verb`, which
-  switches `--verb` and `--accent` for everything inside it. Status colours (`--ok`, `--warn`,
-  `--bad`) are separate and never stand in for a verb.
-- Type: **Archivo**, one variable family in two widths. Expanded (`font-stretch: 125%`, weight 820)
-  for display, normal width for reading. JetBrains Mono only for code.
-- Mark: a printer's registration target (`components/Mark.tsx`, `app/icon.svg`).
-- Hero (`components/hero/Field.tsx`, three.js): a photo drawn as a live CMYK halftone, one dot per
-  ink per cell, multiplied over the paper (added as light in the dark theme). Clicking a verb in the
-  headline moves the same dots. **Read** is the flat photo with a loupe under the pointer.
-  **Create** scatters them into Gaussian noise and pulls them back on a cosine diffusion schedule.
-  **Explore** sorts them in OKLab colour space; you can drag to turn it. It respects
-  `prefers-reduced-motion` and falls back to the plain photo without WebGL.
-- Plate pictures (`components/Halftone.tsx`) are two-ink halftones drawn on a canvas at device
-  resolution from the sample photos, so they cost no extra bytes.
+- Pass colours fill marks, tags, wipes and selections; text stays in ink, with the per-verb text-safe
+  accent (4.5:1 or better on canvas, artboard and panel in both themes). Each plate page sets
+  `data-verb`, which switches `--verb`, `--on-verb` and `--accent` for everything inside it. Status
+  colours (`--ok`, `--warn`, `--bad`) never stand in for a verb.
+- The transparency checkerboard (`--checker`) marks "nothing here yet": empty frames, drop zones, the
+  viewer's backdrop.
+- Type: **Funnel Display** (weights 700 to 800, tight tracking) for headlines, **Funnel Sans** for
+  reading, JetBrains Mono only for pixel readouts and code. Labels are sentence case.
+- Radii follow hierarchy: artboards are square, controls 6 px, panels and menus 12 px, chips round.
+- Mark (`components/Mark.tsx`, `app/icon.svg`): a frame split by a wipe, solid picture on the left,
+  transparency checker on the right, a matte-blue handle on the wipe.
+- Passes (`lib/passes.ts`) are quick previews computed on a canvas with plain image processing
+  (k-means segments and palette, Sobel edges, the forward diffusion step, a normal map from
+  lightness), so they work on any photo, including the visitor's, and cost no image bytes. Each plate
+  picks its pass in `lib/plate-art.json`. The UI says they are previews; the tools run the real models.
+- Link previews are rendered at build time with `next/og` (`lib/og.tsx`, `app/**/opengraph-image.tsx`).
 
-## Assets (Python)
+## API (Docker, on the VPS)
+
+The tools need no server. `server/` is a small API (Node 24, [Hono](https://hono.dev), one bundled
+file, about 40 MB of RAM) for what a static page cannot do. It runs as one container next to Ollama on
+the VPS; the site calls it at `NEXT_PUBLIC_API_URL`.
+
+| Route | What it does |
+|---|---|
+| `POST /plan` | Plans a job from a brief (`{ "brief": "..." }`, at most 800 characters). The Ollama model (`OLLAMA_PLAN_MODEL`, default `gemma4:e2b`) answers through Ollama's JSON-schema `format`, limited to real tool slugs; it writes the order, a short "why" per step and the gaps, and each step's "check" comes from the hand-written hints. On a CPU server that takes 10 to 40 s, so the site shows the keyword plan at once and swaps in the model's plan when it lands. With no Ollama configured, on a timeout, or past 8 plans per address in 10 minutes, the keyword planner in `lib/planner.ts` answers. |
+| `GET /radar` | The newest 600 arXiv papers for the Research Radar, fetched at most once a day and held in memory. Serves the last good feed, or the snapshot baked into the image, when arXiv fails. |
+| `GET /health` | Which of the above is on (`planner: "model" \| "local"`, `model`). |
+
+The prompt and schema live in `server/src/planner.ts`; the tool catalogue the model sees is built from
+`lib/plates.ts` and the hints in `lib/planner.ts` (bundled into the API), so a new plate is planned for
+as soon as it has a hint entry. Without `NEXT_PUBLIC_API_URL` the site still works fully static: plans
+come from the keyword planner in the browser and the radar from its snapshot.
+
+Run it on the VPS (8 GB RAM, 4 cores is plenty: the container is capped at 1 CPU and 256 MB):
 
 ```bash
-pip install pillow
-python scripts/build_assets.py
+cp server/.env.example server/.env     # fill in OLLAMA_BASE_URL, OLLAMA_API_KEY, ALLOWED_ORIGINS
+docker compose up -d --build           # API on 127.0.0.1:8080, healthcheck on /health
 ```
 
-This builds `public/hero/*.bin` (the hero point fields: colour, OKLab position and edge strength
-for each cell) and `public/og/*.jpg` (halftone link-preview images). The plate-to-photo mapping
-lives in `lib/plate-art.json` and is shared by the site and the script. Run it again when a sample
-photo or the plate list changes, and commit the output.
+Put the host's reverse proxy in front with TLS and keep `TRUST_PROXY=1` so the rate limit sees real
+addresses. With Caddy:
+
+```
+api.visquery.com {
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+If Ollama runs on the same VPS, a 2 to 5B model (`gemma4:e2b`, `qwen2.5:1.5b`) fits beside the API in
+8 GB; set `OLLAMA_BASE_URL=http://host.docker.internal:11434` and add
+`extra_hosts: ["host.docker.internal:host-gateway"]` to the `api` service.
 
 ## Plates
 
@@ -103,13 +139,22 @@ Plate 02 uses SlimSAM until that path is fixed upstream; switching back means us
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # every route prerenders as static content
+npm run build      # every page prerenders
+
+cd server && npm install && npm run dev   # the API on http://localhost:8080 (reads server/.env)
 ```
+
+Point the site at it with `NEXT_PUBLIC_API_URL=http://localhost:8080` in `.env.local`.
 
 ## Deploy (Vercel)
 
 The existing `visquery.com` Vercel project, with Root Directory = repo root (`./`), framework
-Next.js and no env vars. The pages are all static, so the Lab uses no serverless functions.
+Next.js. Every page is static; Vercel runs no functions for the site. The API is the Docker service
+above, on the VPS.
+
+| Env var (Vercel) | Needed? | Effect |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | optional | The API's address, e.g. `https://api.visquery.com`. Turns on model-written plans and the live research feed. Read at build time, so redeploy after changing it. |
 
 `next.config.ts` permanently redirects the old v1 routes (`/library`, `/collections`, `/building/*`,
 `/journal/*`, `/studio`, `/search`) to `/` so search engines drop them cleanly.
@@ -139,23 +184,24 @@ Other projects under `visquery.com` subdomains are separate and are deliberately
   cross-origin isolated (multi-threaded WASM) while still allowing cross-origin CDN weights.
 - Every plate asks before downloading, shows the size, and remembers the choice in `localStorage`.
 - Device tiers (`lib/device.ts`): **A** desktop WebGPU, **B** compressed models, **C** fallbacks.
-- The VPS is only for light jobs (for example the Research Radar cron). No inference for the Lab.
+- The VPS is only for light jobs. No inference for the Lab.
 
 ## Refresh the Research Radar
 
-`public/radar/papers.json` is a snapshot of the newest arXiv papers in cs.CV, cs.MM, cs.GR and
-eess.IV (600 by default, abstracts trimmed to 700 characters, about 570 KB).
+The API's `GET /radar` serves the live list (refetched daily). `public/radar/papers.json` is the fallback
+snapshot of the newest arXiv papers in cs.CV, cs.MM, cs.GR and eess.IV (600 by default, abstracts
+trimmed to 700 characters, about 570 KB).
 
 ```bash
 npm run radar      # one arXiv API request, rewrites the snapshot; then commit or redeploy
 ```
 
-To keep it fresh without a server, run it weekly from a scheduled job (the VPS cron or a CI schedule)
-and trigger a Vercel deploy hook afterwards. arXiv metadata is CC0.
+Refresh the snapshot now and then so the fallback is not stale. arXiv metadata is CC0.
 
 ## Add a plate
 
-1. Add or flip its entry in `lib/plates.ts` to `status: 'live'`.
+1. Add or flip its entry in `lib/plates.ts` to `status: 'live'`, give it a sample, focus and pass in
+   `lib/plate-art.json`, and a hint (keywords, why, check, limits) in `lib/planner.ts` so jobs can be planned with it.
 2. Create `plates/<slug>/` with a worker (`*.worker.ts`), a message protocol and the client component.
    Load models inside the worker, never on the main thread, and serialise requests there.
    `lib/useModelWorker.ts` turns the worker's id-tagged replies into promises; `components/ModelGate`,

@@ -1,0 +1,25 @@
+{
+  "name": "visquery-api",
+  "private": true,
+  "type": "module",
+  "description": "VisQuery's small API: job planning (Ollama), the research feed and a health check.",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env --tsconfig tsconfig.json src/index.ts",
+    "build": "node build.mjs",
+    "start": "node --env-file-if-exists=.env dist/server.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

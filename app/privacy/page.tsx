@@ -11,7 +11,7 @@ export default function Privacy() {
     <DocPage
       title="Privacy"
       lede="Your pictures never leave your device. VisQuery has no accounts, no upload endpoint and no database of user content."
-      updated="30 November 2026"
+      updated="1 December 2026"
     >
       <section>
         <h2>What stays on your device</h2>
@@ -45,6 +45,23 @@ export default function Privacy() {
         <p>
           These services see a normal web request (your IP address and browser), as with any website. None of them
           receives your pictures.
+        </p>
+      </section>
+      <section>
+        <h2>Planning a job</h2>
+        <p>
+          When you describe a job in <i>Plan a job</i> or the <i>Find a tool</i> box, a quick plan is made in your browser
+          from the words you typed. The text is also sent to VisQuery&rsquo;s own server, where an open language model
+          (run with Ollama on hardware VisQuery controls, not a third-party AI service) writes a more detailed plan. The
+          page says so next to the button before you send anything. Only the words you type are sent, never a picture,
+          and VisQuery does not store them.
+        </p>
+      </section>
+      <section>
+        <h2>Research Radar</h2>
+        <p>
+          The list of new papers comes from VisQuery&rsquo;s server, which fetches it from arXiv once a day. Your searches
+          on the map run in your browser and are not sent anywhere.
         </p>
       </section>
       <section>
