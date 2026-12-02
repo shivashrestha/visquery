@@ -16,4 +16,5 @@ Thumbs.db
 
 # API env (server/.env.example stays tracked)
 !server/.env.example
+!studio/.env.example
 server/dist/

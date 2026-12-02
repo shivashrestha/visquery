@@ -26,7 +26,7 @@ async function font(weight: number): Promise<ArrayBuffer | null> {
   }
 }
 
-export async function ogImage(opts: { sample: string; verb?: Verb; title: string; kicker: string }) {
+export async function ogImage(opts: { sample: string; verb?: Verb; title: string; kicker: string; note?: string }) {
   const photo = await readFile(join(process.cwd(), 'public', 'samples', opts.sample));
   const src = `data:image/jpeg;base64,${photo.toString('base64')}`;
   const [bold, regular] = await Promise.all([font(800), font(500)]);
@@ -37,7 +37,7 @@ export async function ogImage(opts: { sample: string; verb?: Verb; title: string
   const v = opts.verb ? VERB_FILL[opts.verb] : null;
   return new ImageResponse(
     (
-      <div style={{ display: 'flex', width: '100%', height: '100%', background: '#e6e6e3', fontFamily: 'Funnel' }}>
+      <div style={{ display: 'flex', width: '100%', height: '100%', background: '#e8e7ef', fontFamily: 'Funnel' }}>
         <div style={{ display: 'flex', position: 'relative', width: 560, height: '100%' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="" width={560} height={630} style={{ objectFit: 'cover', width: 560, height: 630 }} />
@@ -65,7 +65,7 @@ export async function ogImage(opts: { sample: string; verb?: Verb; title: string
             <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 0.95, letterSpacing: -3.5, color: '#000' }}>{opts.title}</div>
             <div style={{ fontSize: 30, fontWeight: 500, color: '#2e2e2e', lineHeight: 1.3 }}>{opts.kicker}</div>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 500, color: '#575754' }}>Free, in your browser. Nothing is uploaded.</div>
+          <div style={{ fontSize: 22, fontWeight: 500, color: '#5a5966' }}>{opts.note ?? 'Free, in your browser. Nothing is uploaded.'}</div>
         </div>
       </div>
     ),

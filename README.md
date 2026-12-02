@@ -83,6 +83,7 @@ the VPS; the site calls it at `NEXT_PUBLIC_API_URL`.
 | Route | What it does |
 |---|---|
 | `POST /plan` | Plans a job from a brief (`{ "brief": "..." }`, at most 800 characters). The Ollama model (`OLLAMA_PLAN_MODEL`, default `gemma4:e2b`) answers through Ollama's JSON-schema `format`, limited to real tool slugs; it writes the order, a short "why" per step and the gaps, and each step's "check" comes from the hand-written hints. On a CPU server that takes 10 to 40 s, so the site shows the keyword plan at once and swaps in the model's plan when it lands. With no Ollama configured, on a timeout, or past 8 plans per address in 10 minutes, the keyword planner in `lib/planner.ts` answers. |
+| `POST /chat` | The *Ask* help panel: `{ messages, page }` (last 8 messages, 1,000 characters each, and the page path) to the Ollama model (`OLLAMA_CHAT_MODEL`, default the plan model) with the tool catalogue in its system prompt, streamed back as plain text. 20 questions per address per 10 minutes (`CHAT_LIMIT`). Never sees a picture; nothing is stored. |
 | `GET /radar` | The newest 600 arXiv papers for the Research Radar, fetched at most once a day and held in memory. Serves the last good feed, or the snapshot baked into the image, when arXiv fails. |
 | `GET /health` | Which of the above is on (`planner: "model" \| "local"`, `model`). |
 
@@ -110,6 +111,49 @@ api.visquery.com {
 If Ollama runs on the same VPS, a 2 to 5B model (`gemma4:e2b`, `qwen2.5:1.5b`) fits beside the API in
 8 GB; set `OLLAMA_BASE_URL=http://host.docker.internal:11434` and add
 `extra_hosts: ["host.docker.internal:host-gateway"]` to the `api` service.
+
+## Studio (Python, Docker, no models)
+
+`/studio` holds finishing tools for pictures people hand over. The rule: **AI runs only in the
+browser; the server runs no model.** `studio/` is a FastAPI service doing exact, deterministic image
+maths (NumPy, OpenCV, Pillow). The same upload and settings give the same bytes back, and no model
+is loaded at start-up (about 110 MB of RAM when idle).
+
+| Tool | Browser | Studio server |
+|---|---|---|
+| Pro cut-out (`/studio/cut-out`) | BiRefNet lite 512 (`studioludens/birefnet-lite-512`, MIT; WebGPU fp16 98 MB, else fp32 192 MB, CPU fallback) finds the subject; keep/remove brushes with undo; WebGL2 preview (cut-out, mask view, before/after wipe); full-size PNG/WebP/JPEG export | Optional `POST /cutout/refine`: re-solves the edge band from the photo's colours at full resolution (alpha = (I−B)·(F−B)/\|F−B\|², from nearby sure-subject and sure-background colours) and removes colour spill with blur-fusion foreground estimation (Forte and Pitié 2021) |
+| Exact palette (`/studio/palette`) | Shows the strip, table, contrast pairs | `POST /palette`: median cut in CIELAB, k-means, merge below CIEDE2000 4.5; hex, RGB, Lab, CMYK (naive), share, nearest CSS name, WCAG pairs. `POST /palette/swatches`: CSS, JSON, GIMP `.gpl`, Adobe `.ase` |
+| Deliverables (`/studio/export`) | Focus point and crop overlays (same `crop_box` maths as the server) | `POST /export`: crops at 1:1, 4:5, 3:2, 16:9, 9:16, 3:1 or original, Lanczos, never upscaled, ICC converted to sRGB, metadata stripped, JPEG/WebP/AVIF/PNG in one zip with `manifest.json` |
+| Batch (`/studio/batch`) | For cut-outs, masks are made in the browser first | `POST /batch`, `GET /batch/{id}`, `GET /batch/{id}/download`, `DELETE /batch/{id}`: one queued job at a time, inputs deleted when it finishes, the zip after 30 minutes |
+
+Uploads are opt-in **per tool** (the consent is kept in the browser's local storage), processed in
+memory and never written to disk except batch files on a memory-backed tmpfs. Edge refinement works in
+row strips, so a 16-megapixel photo peaks at about 600 MB and 15 s on one core; `STUDIO_WORKERS`
+(default 2) caps heavy jobs across single requests and batches. Measured on test scenes with a mask
+6x smaller than the photo, refinement cuts edge error by 10 to 40 % against plain upsampling.
+
+```bash
+cp studio/.env.example studio/.env     # ALLOWED_ORIGINS, TRUST_PROXY
+docker compose up -d --build studio    # on 127.0.0.1:8090, healthcheck on /health
+
+# tests (35): colour maths against published CIEDE2000 pairs, palette determinism, .ase layout,
+# crop geometry, no upscaling, metadata stripping, edge refinement vs upsampling, the HTTP API
+cd studio && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest
+```
+
+Caddy, next to the API:
+
+```
+studio.visquery.com {
+	request_body {
+		max_size 210MB
+	}
+	reverse_proxy 127.0.0.1:8090
+}
+```
+
+Point the site at it with `NEXT_PUBLIC_STUDIO_URL`. Without it the Studio pages still load, the
+browser cut-out works, and the server tools say the service is not set up.
 
 ## Plates
 
@@ -142,9 +186,15 @@ npm run dev        # http://localhost:3000
 npm run build      # every page prerenders
 
 cd server && npm install && npm run dev   # the API on http://localhost:8080 (reads server/.env)
+docker compose up -d --build studio       # the studio on http://localhost:8090 (reads studio/.env)
 ```
 
-Point the site at it with `NEXT_PUBLIC_API_URL=http://localhost:8080` in `.env.local`.
+Point the site at them in `.env.local`:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_STUDIO_URL=http://localhost:8090
+```
 
 ## Deploy (Vercel)
 
@@ -154,10 +204,12 @@ above, on the VPS.
 
 | Env var (Vercel) | Needed? | Effect |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | optional | The API's address, e.g. `https://api.visquery.com`. Turns on model-written plans and the live research feed. Read at build time, so redeploy after changing it. |
+| `NEXT_PUBLIC_API_URL` | optional | The API's address, e.g. `https://api.visquery.com`. Turns on model-written plans, the Ask panel and the live research feed. Read at build time, so redeploy after changing it. |
+| `NEXT_PUBLIC_STUDIO_URL` | optional | The studio service's address, e.g. `https://studio.visquery.com`. Turns on the Studio's server tools (palette, deliverables, batch, cut-out refinement). |
 
 `next.config.ts` permanently redirects the old v1 routes (`/library`, `/collections`, `/building/*`,
-`/journal/*`, `/studio`, `/search`) to `/` so search engines drop them cleanly.
+`/journal/*`, `/search`) to `/` so search engines drop them cleanly. `/studio` was a v1 route too; it
+is the Studio again now.
 
 ## History
 
@@ -184,7 +236,8 @@ Other projects under `visquery.com` subdomains are separate and are deliberately
   cross-origin isolated (multi-threaded WASM) while still allowing cross-origin CDN weights.
 - Every plate asks before downloading, shows the size, and remembers the choice in `localStorage`.
 - Device tiers (`lib/device.ts`): **A** desktop WebGPU, **B** compressed models, **C** fallbacks.
-- The VPS is only for light jobs. No inference for the Lab.
+- The VPS is only for light jobs. No model inference on the VPS: the API only forwards text to Ollama,
+  and the studio service loads no model (image maths only). GPU work stays in the browser (WebGPU, WebGL2).
 
 ## Refresh the Research Radar
 

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { PLATES } from '@/lib/plates';
+import { STUDIO_TOOLS } from '@/lib/studio-tools';
 
 const SITE_URL = 'https://visquery.com';
 
@@ -18,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: p.slug === 'research-radar' ? ('weekly' as const) : ('monthly' as const),
       priority: 0.8,
+    })),
+    ...['', ...STUDIO_TOOLS.map((t) => `/${t.slug}`)].map((path) => ({
+      url: `${SITE_URL}/studio${path}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
     })),
   ];
 }

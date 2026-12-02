@@ -9,6 +9,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Ask from '@/components/chat/Ask';
 import Mark from '@/components/Mark';
 import CommandPalette, { openPalette } from '@/components/plan/CommandPalette';
 import { clearPicture, setPicture, usePicture } from '@/lib/picture';
@@ -18,6 +19,7 @@ import { VERBS } from '@/lib/verbs';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const PAGES = [
+  { href: '/studio', label: 'Studio' },
   { href: '/#plan', label: 'Plan a job' },
   { href: '/#start', label: 'Start here' },
   { href: '/#how', label: 'How it works' },
@@ -203,7 +205,7 @@ export default function Masthead() {
             </AnimatePresence>
           </div>
           {PAGES.map((p) => (
-            <Link key={p.href} href={p.href} className="nav-link" aria-current={pathname === p.href ? 'page' : undefined}>
+            <Link key={p.href} href={p.href} className="nav-link" aria-current={pathname === p.href || (p.href === '/studio' && pathname.startsWith('/studio/')) ? 'page' : undefined}>
               {p.label}
             </Link>
           ))}
@@ -224,6 +226,7 @@ export default function Masthead() {
             <span>Find a tool</span>
             <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
+          <Ask />
           {pictureControl}
           <button
             type="button"
