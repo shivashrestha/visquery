@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
 import DocPage from '@/components/DocPage';
 
@@ -100,7 +101,10 @@ export default function Privacy() {
       </section>
       <section>
         <h2>Cookies and tracking</h2>
-        <p>VisQuery sets no cookies and runs no advertising or tracking scripts.</p>
+        <p>
+          VisQuery sets no cookies and runs no analytics, advertising or tracking scripts. What it keeps in your browser,
+          and how to remove it, is listed on the <Link href="/cookies">cookies and storage page</Link>.
+        </p>
       </section>
     </DocPage>
   );

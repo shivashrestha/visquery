@@ -10,6 +10,7 @@ const SITE = [
   { href: '/#device', label: 'Will it run on my device?' },
   { href: '/about', label: 'About' },
   { href: '/privacy', label: 'Privacy' },
+  { href: '/cookies', label: 'Cookies and storage' },
   { href: '/credits', label: 'Credits and licences' },
 ];
 
