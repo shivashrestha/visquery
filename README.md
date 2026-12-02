@@ -100,13 +100,34 @@ docker compose up -d --build           # API on 127.0.0.1:8080, healthcheck on /
 ```
 
 Put the host's reverse proxy in front with TLS and keep `TRUST_PROXY=1` so the rate limit sees real
-addresses. With Caddy:
+addresses. The VPS uses nginx with certbot; save this as `/etc/nginx/sites-available/visquery.conf`,
+link it into `sites-enabled`, then run `sudo certbot --nginx -d api.visquery.com` to add the 443 server:
 
-```
-api.visquery.com {
-	reverse_proxy 127.0.0.1:8080
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.visquery.com;
+    server_tokens off;
+    client_max_body_size 1m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;            # /chat streams tokens as they arrive
+        proxy_read_timeout 180s;        # plans and answers from a CPU model take up to ~2 minutes
+        proxy_send_timeout 180s;
+    }
 }
 ```
+
+The containers drop every capability and run read-only, but `docker-compose.yml` leaves out
+`security_opt: no-new-privileges`: on Docker 29 with Ubuntu 24.04's AppArmor it makes every exec fail
+with "operation not permitted", so both containers crash-loop with exit code 255.
 
 If Ollama runs on the same VPS, a 2 to 5B model (`gemma4:e2b`, `qwen2.5:1.5b`) fits beside the API in
 8 GB; set `OLLAMA_BASE_URL=http://host.docker.internal:11434` and add
@@ -141,14 +162,28 @@ docker compose up -d --build studio    # on 127.0.0.1:8090, healthcheck on /heal
 cd studio && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest
 ```
 
-Caddy, next to the API:
+nginx, next to the API (`/etc/nginx/sites-available/visquery-studio.conf`, then
+`sudo certbot --nginx -d studio.visquery.com` once the `studio` DNS record points at the VPS):
 
-```
-studio.visquery.com {
-	request_body {
-		max_size 210MB
-	}
-	reverse_proxy 127.0.0.1:8090
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name studio.visquery.com;
+    server_tokens off;
+    client_max_body_size 210m;          # batch uploads; the service enforces its own per-route limits
+
+    location / {
+        proxy_pass http://127.0.0.1:8090;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;        # a 16 MP cut-out refine takes ~15 s; batches stream back as a zip
+        proxy_send_timeout 300s;
+    }
 }
 ```
 

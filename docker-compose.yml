@@ -22,8 +22,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    security_opt:
-      - no-new-privileges:true
+    # No `no-new-privileges` here: on Docker 29 with Ubuntu 24.04's AppArmor it makes every exec
+    # fail with "operation not permitted". With all capabilities dropped a setuid binary gains nothing.
     cap_drop:
       - ALL
     deploy:
@@ -52,8 +52,8 @@ services:
     tmpfs:
       # Batch uploads and results live in memory only and are deleted after STUDIO_JOB_TTL.
       - /tmp:size=600m,mode=1777
-    security_opt:
-      - no-new-privileges:true
+    # No `no-new-privileges` here: on Docker 29 with Ubuntu 24.04's AppArmor it makes every exec
+    # fail with "operation not permitted". With all capabilities dropped a setuid binary gains nothing.
     cap_drop:
       - ALL
     deploy:
