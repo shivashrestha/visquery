@@ -6,12 +6,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, hasApi } from '@/lib/api';
-import { localPlan, type Plan } from '@/lib/planner';
+import { TOOLS, localPlan, stepFor, type Plan } from '@/lib/planner';
 
 export type PlanResult = Plan & { note?: string };
 export type PlannerMode = 'model' | 'local';
 
 let modeCache: Promise<PlannerMode> | null = null;
+
+// The API may run a newer or older tool list than this page: keep only the steps this page can link
+// to, and take each step's page and colour from this page's own registry.
+const known = new Set(TOOLS.map((t) => t.slug));
 
 /** Whether a language model writes plans (the brief's text goes to VisQuery's server) or keywords do. */
 export function usePlannerMode() {
@@ -57,7 +61,8 @@ export function usePlan() {
         body: JSON.stringify({ brief }),
         signal: ctrl.signal,
       });
-      if (id === seq.current) setPlan(next);
+      const steps = (next.steps ?? []).filter((s) => known.has(s.slug)).map((s) => stepFor(s.slug, s.why, s.check));
+      if (id === seq.current && steps.length) setPlan({ ...next, steps });
     } catch (err) {
       if (id !== seq.current) return;
       const status = (err as { status?: number }).status;
@@ -86,7 +91,7 @@ export function usePlan() {
 export function planToMarkdown(brief: string, plan: Plan): string {
   const lines = [`**Brief:** ${brief}`, '', plan.summary, ''];
   plan.steps.forEach((s, i) => {
-    lines.push(`${i + 1}. **${s.task}** (https://visquery.com/plates/${s.slug})`, `   ${s.why}`, `   Check: ${s.check}`);
+    lines.push(`${i + 1}. **${s.task}** (https://visquery.com${s.href})`, `   ${s.why}`, `   Check: ${s.check}`);
   });
   if (plan.gaps.length) lines.push('', '**Not covered:**', ...plan.gaps.map((g) => `- ${g}`));
   return lines.join('\n');

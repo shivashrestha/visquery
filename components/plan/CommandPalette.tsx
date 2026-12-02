@@ -270,7 +270,7 @@ export default function CommandPalette() {
                 <kbd>↑</kbd>
                 <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open
               </span>
-              <span>Every tool runs on your device.</span>
+              <span>Tools run on your device; Studio uploads only if you allow it.</span>
             </div>
           </motion.div>
         </motion.div>

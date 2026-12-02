@@ -7,12 +7,52 @@
 // Ollama server for a better plan when one is configured, and falls back to this one when it is
 // not or the call fails.
 
-import { PLATES, getPlate } from './plates';
+import { PLATES } from './plates';
+import { STUDIO_TOOLS } from './studio-tools';
+import type { Verb } from './verbs';
+
+/** Every tool a plan can use: the browser plates and the Studio tools, with the page each lives on. */
+export interface Tool {
+  slug: string;
+  task: string;
+  title: string;
+  summary: string;
+  href: string;
+  verb: Verb;
+}
+
+const STUDIO_SUMMARY: Record<string, string> = {
+  'cut-out': 'A model in the browser finds the subject; keep/remove brushes fix it; optional server refinement snaps the edge to the full-size photo and removes background colour from hair. Exports PNG, WebP or JPG.',
+  palette: 'Exact, repeatable colour palette: hex, RGB, Lab, approximate CMYK, share of the picture, WCAG contrast pairs; exports CSS, JSON, GIMP .gpl and Adobe .ase swatches.',
+  export: 'Crops one picture for every channel (1:1, 4:5, 3:2, 16:9, 9:16, 3:1) around a focus point, sRGB, metadata stripped, as JPG/WebP/AVIF/PNG in one zip.',
+  batch: 'Runs the palette, deliverables or cut-out step over up to 30 pictures at once and returns one zip.',
+};
+
+export const TOOLS: Tool[] = [
+  ...PLATES.map((p) => ({ slug: p.slug, task: p.task, title: p.title, summary: p.summary, href: `/plates/${p.slug}`, verb: p.verb })),
+  ...STUDIO_TOOLS.map((t) => ({
+    slug: `studio-${t.slug}`,
+    task: t.task,
+    title: t.title,
+    summary: STUDIO_SUMMARY[t.slug],
+    href: `/studio/${t.slug}`,
+    verb: t.verb,
+  })),
+];
+
+export function getTool(slug: string): Tool {
+  const tool = TOOLS.find((t) => t.slug === slug);
+  if (!tool) throw new Error(`Unknown tool: ${slug}`);
+  return tool;
+}
 
 export interface PlanStep {
   slug: string;
   task: string;
   title: string;
+  /** The tool's page, /plates/... or /studio/... */
+  href: string;
+  verb: Verb;
   /** Why this step serves the brief. */
   why: string;
   /** One concrete thing to check before using the output. */
@@ -29,7 +69,7 @@ export interface Plan {
 }
 
 interface Hint {
-  /** Lower runs earlier: organise, select, cut, depth, 3D, generate, describe. */
+  /** Lower runs earlier: organise, select, cut, depth, 3D, generate, describe, colours, deliverables. */
   order: number;
   words: string[];
   why: string;
@@ -95,6 +135,34 @@ export const HINTS: Record<string, Hint> = {
     check: 'Rewrite anything marked not visible before it ships as alt text.',
     limits: 'Short English descriptions; cannot read small text reliably.',
   },
+  'studio-cut-out': {
+    order: 32,
+    words: ['brush', 'refine', 'hair', 'clean edge', 'clean edges', 'fix the mask', 'full resolution', 'full-size', 'high resolution', 'print', 'pro cut', 'precise cut'],
+    why: 'Cuts the subject out, lets you fix the edge with keep and remove brushes, and exports it at full size.',
+    check: 'Look at the cut-out on black and on white before export: leftover fringe shows on one of them.',
+    limits: 'One picture at a time; edge refinement uploads the photo to our server only if the visitor allows it.',
+  },
+  'studio-palette': {
+    order: 80,
+    words: ['colour', 'colours', 'color', 'colors', 'palette', 'swatch', 'swatches', 'hex', 'brand colour', 'brand color', 'contrast', 'wcag', '.ase', 'pantone', 'colour scheme', 'color scheme'],
+    why: 'Reads the exact colours of the picture, the same every time, with contrast pairs and swatch files for your design tool.',
+    check: 'CMYK values are approximate: proof print colours with your printer’s profile.',
+    limits: 'Reads colours; does not recolour the picture or match Pantone.',
+  },
+  'studio-export': {
+    order: 95,
+    words: ['crop', 'crops', 'resize', 'sizes', 'instagram', 'social', 'stories', 'story', 'banner', 'deliverable', 'deliverables', 'channel', 'channels', 'aspect ratio', 'aspect', '16:9', '9:16', '4:5', 'avif', 'webp', 'exif', 'strip metadata', 'web export', 'export'],
+    why: 'Crops and sizes the picture for every channel around one focus point and hands back a single zip.',
+    check: 'Check the 9:16 and 3:1 crops: the narrowest frames cut the most.',
+    limits: 'Crops and resizes; never upscales, so a small original stays small.',
+  },
+  'studio-batch': {
+    order: 97,
+    words: ['batch', 'bulk', 'many pictures', 'many photos', 'hundreds', 'dozens', 'whole shoot', 'all photos', 'all pictures', 'all the photos', 'folder', 'every photo', 'every picture'],
+    why: 'Runs the same palette, crop or cut-out step over a whole set of pictures and returns one zip.',
+    check: 'Open a few results from the zip before sending it on.',
+    limits: 'Up to 30 pictures per batch; runs palette, deliverables or cut-out only.',
+  },
 };
 
 // Things people ask for that no tool here does, matched so the plan can say so honestly.
@@ -103,33 +171,39 @@ const GAP_WORDS: [string[], string][] = [
   [['video', 'animation', 'animate', 'reel'], 'There is no video tool yet: run frames one at a time, or export a 3D relief and animate it elsewhere.'],
   [['upscale', 'upscaling', 'super resolution', 'enhance resolution'], 'Upscaling is not here yet.'],
   [['inpaint', 'retouch', 'remove object', 'erase', 'fill'], 'Removing or filling in objects (inpainting) is not here yet; Cut Out only removes the background.'],
-  [['logo', 'brand', 'typography', 'font', 'layout', 'mockup'], 'Layout, type and brand work stay in your design tool; bring the cut-outs and masks there.'],
+  [['logo', 'branding', 'brand identity', 'typography', 'font', 'layout', 'mockup'], 'Layout, type and brand work stay in your design tool; bring the cut-outs and masks there.'],
 ];
 
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ');
 
+/** `word` appears in `text` starting at a word boundary, so "tag" does not match "instagram" but "colour" matches "colours". */
+const has = (text: string, word: string) => {
+  for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) if (!/[a-z0-9]/.test(text[i - 1] ?? ' ')) return true;
+  return false;
+};
+
 /** Score each tool against a brief. Higher is a better match; 0 means no keyword hit. */
 export function scoreTools(brief: string): { slug: string; score: number }[] {
   const text = ` ${norm(brief)} `;
-  return PLATES.map((p) => {
-    const h = HINTS[p.slug];
+  return TOOLS.map((t) => {
+    const h = HINTS[t.slug];
     let score = 0;
-    for (const w of h?.words ?? []) if (text.includes(w)) score += w.includes(' ') ? 2 : 1;
+    for (const w of h?.words ?? []) if (has(text, w)) score += w.includes(' ') ? 2 : 1;
     // The tool's own task and title count too ("remove a background").
-    for (const w of [p.task, p.title].map(norm)) if (text.includes(w)) score += 3;
-    return { slug: p.slug, score };
+    for (const w of [t.task, t.title].map(norm)) if (has(text, w)) score += 3;
+    return { slug: t.slug, score };
   }).sort((a, b) => b.score - a.score);
 }
 
 export function findGaps(brief: string): string[] {
   const text = norm(brief);
-  return GAP_WORDS.filter(([words]) => words.some((w) => text.includes(w))).map(([, msg]) => msg);
+  return GAP_WORDS.filter(([words]) => words.some((w) => has(text, w))).map(([, msg]) => msg);
 }
 
 export function stepFor(slug: string, why?: string, check?: string): PlanStep {
-  const p = getPlate(slug);
+  const t = getTool(slug);
   const h = HINTS[slug];
-  return { slug, task: p.task, title: p.title, why: why || h.why, check: check || h.check };
+  return { slug, task: t.task, title: t.title, href: t.href, verb: t.verb, why: why || h.why, check: check || h.check };
 }
 
 /** A plan with no network: the matching tools, in the order work usually flows. */
@@ -156,10 +230,12 @@ export function localPlan(brief: string): Plan {
   };
 }
 
-/** The catalogue as plain text, for the model's system prompt. */
-export function catalogue(): string {
-  return PLATES.map((p) => {
-    const h = HINTS[p.slug];
-    return `- ${p.slug}: "${p.task}" (${p.title}). ${p.summary} Limits: ${h.limits}`;
-  }).join('\n');
+/**
+ * The catalogue as plain text, for a model's system prompt: slug, the page it lives on, what it
+ * does and what it cannot do. `where` narrows it to the browser plates or the Studio tools.
+ */
+export function catalogue(where?: 'plates' | 'studio'): string {
+  return TOOLS.filter((t) => !where || t.href.startsWith(`/${where}/`))
+    .map((t) => `- ${t.slug} (page ${t.href}): "${t.task}" (${t.title}). ${t.summary} Limits: ${HINTS[t.slug].limits}`)
+    .join('\n');
 }
