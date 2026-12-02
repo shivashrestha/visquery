@@ -4,7 +4,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { getPlate } from '@/lib/plates';
 import { planToMarkdown, type PlanResult } from './usePlan';
 
 interface Props {
@@ -36,10 +35,10 @@ export default function PlanView({ brief, plan, refining = false, onNavigate }: 
       </div>
       <ol className="plan-steps">
         {plan.steps.map((s, i) => (
-          <li key={s.slug} data-verb={getPlate(s.slug).verb}>
+          <li key={s.slug} data-verb={s.verb}>
             <span className="plan-no tnum">{i + 1}</span>
             <div>
-              <Link href={`/plates/${s.slug}`} className="plan-task" onClick={onNavigate}>
+              <Link href={s.href} className="plan-task" onClick={onNavigate}>
                 {s.task}
               </Link>
               <p>{s.why}</p>

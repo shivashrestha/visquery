@@ -8,16 +8,15 @@
 // Env: OLLAMA_BASE_URL (required to switch this on), OLLAMA_API_KEY (Bearer token, if the Ollama
 // server sits behind one), OLLAMA_PLAN_MODEL (default gemma4:e2b).
 
-import { PLATES } from '@/lib/plates';
-import { catalogue, localPlan, stepFor, type Plan } from '@/lib/planner';
+import { TOOLS, catalogue, localPlan, stepFor, type Plan } from '@/lib/planner';
 
 const DEFAULT_MODEL = 'gemma4:e2b';
 // A cold model load plus generation on CPU can take most of this.
 const TIMEOUT_MS = 55_000;
 
-const SYSTEM = `You plan jobs for VisQuery, a set of free AI tools for pictures that run in the visitor's browser. The visitors are art directors, designers and photographers.
+const SYSTEM = `You plan jobs for VisQuery, a set of free tools for pictures. The visitors are art directors, designers and photographers. Tools whose page starts with /plates/ run AI models in the visitor's browser; tools whose page starts with /studio/ are precise finishing tools (exact colours, crops for each channel, a brush-fixed cut-out, batches).
 
-Given a brief, choose the tools that do real work toward it and put them in the order the work should flow (usually: organise or select, then cut out, then depth or 3D, then describe). Use between 1 and 5 tools; never add a tool that does not serve the brief.
+Given a brief, choose the tools that do real work toward it and put them in the order the work should flow (usually: organise or select, then cut out, then depth or 3D, then describe, then colours, then crops and exports last). Use between 1 and 5 tools; never add a tool that does not serve the brief. For colours, palettes or swatches use studio-palette; for crops, sizes or exports for channels use studio-export; for many pictures at once use studio-batch.
 
 For each step write "why": one short sentence (at most 18 words), in the brief's own terms, on what this tool does for this job.
 
@@ -40,7 +39,7 @@ const SCHEMA = {
         type: 'object',
         required: ['slug', 'why'],
         properties: {
-          slug: { type: 'string', enum: PLATES.map((p) => p.slug) },
+          slug: { type: 'string', enum: TOOLS.map((t) => t.slug) },
           why: { type: 'string' },
         },
       },
@@ -92,7 +91,7 @@ export async function modelPlan(brief: string): Promise<Plan> {
   if (body.done_reason === 'length') throw new Error('The plan was cut off');
   const raw = JSON.parse(body.message?.content ?? '') as Raw;
 
-  const known = new Set(PLATES.map((p) => p.slug));
+  const known = new Set(TOOLS.map((t) => t.slug));
   const seen = new Set<string>();
   const fallback = localPlan(brief);
   const steps = (Array.isArray(raw.steps) ? raw.steps : [])

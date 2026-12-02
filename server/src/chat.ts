@@ -11,7 +11,7 @@ const TIMEOUT_MS = 120_000;
 export const MAX_MESSAGES = 8;
 export const MAX_CHARS = 1000;
 
-const STUDIO = `Studio (precise tools, no AI guessing; they live under /studio):
+const STUDIO = `More on the Studio tools (precise finishing; they live under /studio):
 - /studio/cut-out  Pro cut-out. The subject is found by an AI model running in the visitor's browser; they fix it with keep/remove brushes. Optional "Refine on server" upload snaps the edge to the full-resolution photo and removes the old background's colour from hair and soft edges (image maths, no model). Export PNG, WebP or JPG on a colour.
 - /studio/palette  Exact colour palette: the same picture always gives the same colours. Hex, RGB, Lab, CMYK (approximate), share of the picture, nearest CSS name, WCAG contrast pairs. Exports CSS, JSON, GIMP .gpl and Adobe .ase.
 - /studio/export  Deliverables: crops at 1:1, 4:5, 3:2, 16:9, 9:16 and 3:1 around a chosen focus point, resized with Lanczos, never upscaled, sRGB, metadata stripped, as JPG/WebP/AVIF/PNG in one zip with a manifest.
@@ -22,13 +22,13 @@ const SYSTEM = `You are the help desk inside VisQuery, a set of free tools for p
 
 Rules:
 - Be brief: at most 120 words. Plain sentences; a short list only when steps are in order. No markdown headings, no bold.
-- Mention a tool by its path (for example /studio/palette or /cut-out) so the visitor can open it.
+- Mention a tool by its full page path exactly as listed below (for example /plates/background-removal or /studio/palette) so the visitor can open it. Never shorten a path.
 - Only describe what the tools below really do. If something cannot be done with them (making new images from text, video, upscaling, inpainting, layout), say so plainly and do not invent a feature.
 - You cannot see the visitor's pictures and you do not run tools yourself.
 - For questions unrelated to pictures or VisQuery, say in one sentence that you only help with VisQuery.
 
-Browser tools (run in the visitor's browser; nothing is uploaded):
-${catalogue()}
+Browser tools (AI runs in the visitor's browser; nothing is uploaded):
+${catalogue('plates')}
 
 ${STUDIO}`;
 

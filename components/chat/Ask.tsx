@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_URL, hasApi } from '@/lib/api';
+import { PLATES } from '@/lib/plates';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -24,13 +25,23 @@ const SUGGESTIONS = [
   'I need this picture for Instagram, a story and a slide.',
 ];
 
+// Small models sometimes shorten a path (/background-removal, /studio-palette); those still link to
+// the right page.
+const PLATE_SLUGS = PLATES.map((p) => p.slug).join('|');
+const PATH = new RegExp(
+  String.raw`(\/(?:studio(?:[/-][a-z-]+)?|plates\/[a-z0-9-]+|privacy|about|credits|(?:${PLATE_SLUGS})))(?=[\s.,;:)!?]|$)`,
+  'g',
+);
+const fullPath = (p: string) =>
+  p.startsWith('/studio-') ? `/studio/${p.slice(8)}` : PLATES.some((x) => `/${x.slug}` === p) ? `/plates${p}` : p;
+
 /** Turn tool paths in an answer (/studio/palette, /plates/...) into links. */
 function linkify(text: string, onNavigate: () => void) {
-  const parts = text.split(/(\/(?:studio(?:\/[a-z-]+)?|plates\/[a-z-]+|privacy|about))(?=[\s.,;:)!?]|$)/g);
+  const parts = text.split(PATH);
   return parts.map((p, i) =>
     i % 2 === 1 ? (
-      <Link key={i} href={p} onClick={onNavigate}>
-        {p}
+      <Link key={i} href={fullPath(p)} onClick={onNavigate}>
+        {fullPath(p)}
       </Link>
     ) : (
       <Fragment key={i}>{p}</Fragment>
