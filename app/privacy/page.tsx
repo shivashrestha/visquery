@@ -1,24 +1,27 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import DocPage from '@/components/DocPage';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  image: 'site',
+  path: '/privacy',
   title: 'Privacy',
-  description: 'VisQuery never uploads your pictures. Here is exactly what stays on your device and what is downloaded.',
-};
+  description: 'VisQuery never uploads your pictures unless you allow it for a Studio tool. Here is exactly what stays on your device, what is downloaded and what is sent.',
+});
 
 export default function Privacy() {
   return (
     <DocPage
       title="Privacy"
-      lede="Your pictures never leave your device. VisQuery has no accounts, no upload endpoint and no database of user content."
-      updated="1 December 2026"
+      lede="Your pictures stay on your device unless you allow a Studio tool to send one. VisQuery has no accounts and no database of user content."
+      updated="2 December 2026"
     >
       <section>
         <h2>What stays on your device</h2>
         <ul>
           <li>
-            <b>Your pictures.</b> Every photo you open is processed by a model running in your browser tab. It is never
-            sent anywhere.
+            <b>Your pictures.</b> Every photo you open in a plate, and in the Pro cut-out unless you choose to refine it on
+            the server, is processed by a model running in your browser tab. It is not sent anywhere.
           </li>
           <li>
             <b>Your picture across tools.</b> The last photo you add is kept in your browser’s IndexedDB so each tool can
@@ -55,6 +58,37 @@ export default function Privacy() {
           (run with Ollama on hardware VisQuery controls, not a third-party AI service) writes a more detailed plan. The
           page says so next to the button before you send anything. Only the words you type are sent, never a picture,
           and VisQuery does not store them.
+        </p>
+      </section>
+      <section id="studio">
+        <h2>Studio uploads</h2>
+        <p>
+          The Studio&rsquo;s exact palette, deliverables, batch and server refinement of cut-outs run on VisQuery&rsquo;s
+          own studio server. Nothing is sent until you choose <i>Allow uploads for this tool</i>; that choice is remembered
+          per tool in your browser&rsquo;s local storage, and <i>Stop sending</i> turns it off again.
+        </p>
+        <ul>
+          <li>
+            <b>Single pictures</b> (palette, deliverables, cut-out refinement) are processed in memory and dropped as soon
+            as the answer is sent. They are never written to disk or logged.
+          </li>
+          <li>
+            <b>Batches</b> are kept in the server&rsquo;s memory-backed temporary storage while they run. The pictures are
+            deleted when the batch finishes, and the result zip 30 minutes later, or at once when you choose{' '}
+            <i>Delete it from the server now</i>.
+          </li>
+          <li>
+            <b>No AI looks at them.</b> The studio server runs only image maths (colour measurement, resampling, edge
+            refinement); it has no machine-learning models. Results are stripped of camera data and GPS.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Ask</h2>
+        <p>
+          The <i>Ask</i> panel sends the words you type, the last few messages of the conversation and the address of the
+          page you are on to the same language model on VisQuery&rsquo;s server that writes job plans. It never sees a
+          picture. The conversation is not stored: it lives in the open page and is gone when you close it.
         </p>
       </section>
       <section>

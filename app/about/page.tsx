@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import DocPage from '@/components/DocPage';
 import { PLATES } from '@/lib/plates';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  image: 'site',
+  path: '/about',
   title: 'About',
   description: 'What VisQuery is, who it is for, and how its AI tools run entirely in your browser.',
-};
+});
 
 export default function About() {
   return (
@@ -40,11 +43,12 @@ export default function About() {
         </p>
       </section>
       <section>
-        <h2>Who makes it</h2>
+        <h2>How it is built</h2>
         <p>
-          VisQuery is designed and built by Shiva Shrestha, an AI engineer in Paris working on visual search, multimodal
-          models and image generation. It started as a search engine for architectural precedents and became this
-          collection of tools.
+          VisQuery is built from three things: published research, AI agents and an AI engineer. Every tool starts from a
+          paper and an open model, credited on its own page. AI coding agents do much of the building, and an AI
+          engineer in Paris decides what to make, checks the results and measures each model before it ships. It started
+          as a search engine for architectural precedents and became this collection of tools.
         </p>
       </section>
       <section>

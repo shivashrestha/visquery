@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "radar": "node scripts/fetch-radar.mjs"
+    "radar": "node scripts/fetch-radar.mjs",
+    "icon": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-icon.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

@@ -26,7 +26,6 @@ const legacyRoutes = [
   '/building/:id*',
   '/journal',
   '/journal/:slug*',
-  '/studio',
   '/search',
 ];
 

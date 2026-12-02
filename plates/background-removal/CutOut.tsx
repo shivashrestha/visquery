@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDevice } from '@/components/DeviceCard';
 import Dropzone from '@/components/Dropzone';
@@ -344,6 +345,10 @@ export default function CutOut() {
   return (
     <>
       <Layer id="play">
+        <p className="plate-handoff small">
+          This plate compares two models. To finish a cut-out for real, with a brush, full-size export and clean edges, use the{' '}
+          <Link href="/studio/cut-out">Pro cut-out</Link> in the Studio.
+        </p>
         {status === 'ready' && <ModelSwitch storageKey={CONSENT_KEY} current={choice} options={gateOptions} />}
         {status !== 'ready' ? (
           <ModelGate

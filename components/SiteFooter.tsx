@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Mark from '@/components/Mark';
+import PixelBand from '@/components/PixelBand';
 import { platesFor } from '@/lib/plates';
 import { VERBS } from '@/lib/verbs';
 
@@ -15,6 +16,7 @@ const SITE = [
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
+      <PixelBand />
       <div className="footer-inner">
         <div className="footer-brand">
           <Link href="/" className="wordmark" aria-label="VisQuery home">
@@ -59,7 +61,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="footer-bar">
-        <p>© {new Date().getFullYear()} VisQuery. Made by Shiva Shrestha in Paris.</p>
+        <p>© {new Date().getFullYear()} VisQuery. Paris, France.</p>
         <p>Model weights stream from the Hugging Face CDN and stay cached in your browser.</p>
         <a href="#main" className="to-top">
           Back to top

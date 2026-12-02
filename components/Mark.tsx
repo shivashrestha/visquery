@@ -1,27 +1,34 @@
-// VisQuery's mark: a frame split by a wipe. On the left the picture, solid; on the right the
-// transparency checkerboard every designer knows from a cut-out, where a model has taken
-// something away. The wipe handle is the one spot of accent colour.
+import { MARK_GRID, PASS_COLOURS, markRects } from '@/lib/mark';
 
-export default function Mark({ size = 22, title }: { size?: number; title?: string }) {
-  const cells: [number, number][] = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) if ((r + c) % 2 === 0) cells.push([12 + c * 5, 2 + r * 5]);
+// VisQuery's mark: the picture on the left, the same picture pulled apart into pixels of the three
+// pass colours on the right, and the wipe between them, with its knob in the page's accent colour.
+// Pixel art on an 8 x 8 grid (lib/mark.ts); keep it at multiples of 8 px so every cell is crisp.
+
+const RECTS = markRects();
+
+export default function Mark({ size = 24, title }: { size?: number; title?: string }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox={`0 0 ${MARK_GRID} ${MARK_GRID}`}
+      shapeRendering="crispEdges"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
       className="mark"
     >
-      <rect x="2" y="2" width="10" height="20" fill="currentColor" />
-      {cells.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="5" height="5" fill="currentColor" opacity="0.3" />
+      {RECTS.map(({ x, y, w, kind }) => (
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={w}
+          height={1}
+          className={kind === 'wipe' ? 'mark-wipe' : undefined}
+          fill={kind === 'ink' ? 'currentColor' : kind === 'wipe' ? 'var(--wipe-colour)' : PASS_COLOURS[kind]}
+        />
       ))}
-      <rect x="2.75" y="2.75" width="18.5" height="18.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path className="mark-wipe" d="M12 0v24" stroke="var(--wipe-colour)" strokeWidth="1.75" />
-      <circle className="mark-wipe" cx="12" cy="12" r="2.6" fill="var(--wipe-colour)" />
     </svg>
   );
 }
