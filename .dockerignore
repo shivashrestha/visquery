@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+!server/.env.example
+.git
+.claude
+.vercel
+out
+public/samples
+public/models
+*.log

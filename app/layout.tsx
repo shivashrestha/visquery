@@ -1,44 +1,41 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, JetBrains_Mono } from 'next/font/google';
+import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from 'next/font/google';
 import Masthead from '@/components/Masthead';
 import Providers from '@/components/Providers';
 import SiteFooter from '@/components/SiteFooter';
+import { SITE_DESCRIPTION } from '@/lib/seo';
 import './globals.css';
 
-// One family, two widths: Archivo Expanded for display, Archivo at normal width for reading.
-// JetBrains Mono only for code (model ids, file names).
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+// Funnel, one superfamily in two cuts: Display for headlines, Sans for reading.
+// JetBrains Mono only for pixel readouts and code (model ids, file names).
+const display = Funnel_Display({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const sans = Funnel_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://visquery.com'),
-  title: { default: 'VisQuery: free AI tools for your pictures, on your own device', template: '%s · VisQuery' },
-  description:
-    'Remove backgrounds, turn photos into 3D, select objects and check AI captions, free and in your browser. Made for designers, architects, photographers and students. Your pictures are never uploaded.',
-  openGraph: {
-    type: 'website',
-    siteName: 'VisQuery',
-    images: [{ url: '/og/home.jpg', width: 1200, height: 630, alt: 'A dome in Seville printed as a cyan, magenta, yellow and black halftone' }],
-  },
+  title: { default: 'VisQuery: pull any picture apart, on your own device', template: '%s · VisQuery' },
+  description: SITE_DESCRIPTION,
+  openGraph: { type: 'website', siteName: 'VisQuery', locale: 'en_GB' },
   twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8f5f1' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+    { media: '(prefers-color-scheme: light)', color: '#e8e7ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a1a21' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Masthead />
         <Providers>
+          <Masthead />
           <main id="main">{children}</main>
         </Providers>
         <SiteFooter />

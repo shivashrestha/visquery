@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, hasApi } from '@/lib/api';
 import { useDevice } from '@/components/DeviceCard';
 import ModelGate, { type GateOption } from '@/components/ModelGate';
 import ModelSwitch from '@/components/ModelSwitch';
@@ -40,7 +41,7 @@ export default function ResearchRadar() {
   });
   const { request } = model;
 
-  const [snapshot, setSnapshot] = useState<RadarSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<(RadarSnapshot & { source?: 'live' | 'snapshot' }) | null>(null);
   const [abs, setAbs] = useState<{ vecs: Vec[]; ms: number } | null>(null);
   const [titles, setTitles] = useState<Vec[] | null>(null);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
@@ -50,8 +51,10 @@ export default function ResearchRadar() {
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
-    fetch('/radar/papers.json')
-      .then((r) => r.json())
+    // The live feed (refreshed daily by the API); the bundled snapshot if there is no API or it fails.
+    const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+    (hasApi ? api<RadarSnapshot & { source?: 'live' | 'snapshot' }>('/radar', { timeoutMs: 20_000 }) : Promise.reject(new Error('no API')))
+      .catch(() => get('/radar/papers.json'))
       .then(setSnapshot)
       .catch(() => setSnapshot(null));
   }, []);
@@ -354,7 +357,7 @@ export default function ResearchRadar() {
                 </div>
               </div>
               <p className="small muted" style={{ margin: 0 }}>
-                Snapshot of {papers.length} papers, {span}, fetched {snapshot?.fetchedAt.slice(0, 10)}.
+                {snapshot?.source === 'live' ? 'Live feed' : 'Snapshot'} of {papers.length} papers, {span}, fetched {snapshot?.fetchedAt.slice(0, 10)}.
               </p>
             </div>
           </div>

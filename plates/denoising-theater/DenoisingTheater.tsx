@@ -475,8 +475,8 @@ function Particles(props: {
     if (!c) return;
     const ctx = c.getContext('2d')!;
     const css = getComputedStyle(c);
-    const accent = css.getPropertyValue('--accent').trim() || '#c2006a';
-    const ink = css.getPropertyValue('--ink').trim() || '#16171d';
+    const accent = css.getPropertyValue('--accent').trim() || '#006b2b';
+    const ink = css.getPropertyValue('--ink').trim() || '#000000';
     const muted = css.getPropertyValue('--ink-muted').trim() || '#64748b';
     ctx.clearRect(0, 0, S, S);
 

@@ -10,7 +10,15 @@ const PENDING = '__pending__';
  * it is also where "your picture" (brought once, on the home page or in any tool) is handed in:
  * on mount it is added to the tool like a dropped file.
  */
-export default function Dropzone({ onFiles, multiple = true }: { onFiles: (f: FileList) => void; multiple?: boolean }) {
+export default function Dropzone({
+  onFiles,
+  multiple = true,
+  note = 'They stay on your device',
+}: {
+  onFiles: (f: FileList) => void;
+  multiple?: boolean;
+  note?: string;
+}) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const picture = usePicture();
@@ -62,7 +70,7 @@ export default function Dropzone({ onFiles, multiple = true }: { onFiles: (f: Fi
         }}
       >
         <span className="small">Drop your own photos here, or click to choose.</span>
-        <span className="label">They stay on your device</span>
+        <span className="label">{note}</span>
         <input
           ref={input}
           type="file"

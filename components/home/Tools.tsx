@@ -2,12 +2,14 @@
 
 // The tool grid, led by tasks ("Remove a background") rather than model names. A filter by
 // verb re-flows the grid with layout animation; once a visitor has brought a picture, every
-// tile is printed from it instead of the sample photo.
+// tile is drawn from it instead of the sample photo. Each tile is an artboard: hovering selects
+// it (corner handles, its size) and slides the wipe to show more of the pass.
 
 import Link from 'next/link';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useState } from 'react';
-import Halftone from '@/components/Halftone';
+import PassArt from '@/components/PassArt';
+import { getPass } from '@/lib/passes';
 import { PLATES } from '@/lib/plates';
 import { clearPicture, usePicture } from '@/lib/picture';
 import { VERBS, getVerb, type Verb } from '@/lib/verbs';
@@ -91,22 +93,34 @@ export default function Tools() {
               transition={SPRING}
             >
               <Link href={`/plates/${p.slug}`} className="tool-link">
-                <div className="tool-art">
-                  <Halftone art={p.art} src={picture?.url} alt="" />
-                  <span className="tool-verb">
-                    <i aria-hidden="true" />
-                    {getVerb(p.verb).title}
+                {/* The frame name above the artboard, as a design tool labels a frame on its canvas. */}
+                <span className="tool-frame">
+                  <span>
+                    Plate {p.no}: {p.title}
                   </span>
-                </div>
-                <div className="tool-text">
-                  <h3>{p.task}</h3>
-                  <p className="tool-summary">{p.summary}</p>
-                  <p className="tool-meta">
-                    <span>
-                      Plate {p.no}: {p.title}
+                  <span className="tool-weight">{p.weight === 'no download' ? 'No download' : p.weight}</span>
+                </span>
+                <div className="tool-card">
+                  <div className="tool-art">
+                    <PassArt
+                      src={picture?.url ?? `/samples/${p.art.sample}`}
+                      focus={picture ? [0.5, 0.45] : p.art.focus}
+                      pass={p.art.pass}
+                      alt=""
+                    />
+                    <span className="tool-pass" aria-hidden="true">
+                      Photo | {getPass(p.art.pass).title}
                     </span>
-                    <span>{p.weight === 'no download' ? 'No download' : `Downloads ${p.weight}`}</span>
-                  </p>
+                    <span className="tool-verb">
+                      <i aria-hidden="true" />
+                      {getVerb(p.verb).title}
+                    </span>
+                  </div>
+                  <div className="tool-text">
+                    <h3>{p.task}</h3>
+                    <p className="tool-summary">{p.summary}</p>
+                  </div>
+                  <span className="handles" aria-hidden="true" />
                 </div>
               </Link>
             </motion.li>

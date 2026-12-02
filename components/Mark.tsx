@@ -1,22 +1,34 @@
-// VisQuery's mark: a printer's registration target. The three inks only make a picture when
-// they line up on this target, and a target is also what a query aims at.
+import { MARK_GRID, PASS_COLOURS, markRects } from '@/lib/mark';
 
-export default function Mark({ size = 22, title }: { size?: number; title?: string }) {
+// VisQuery's mark: the picture on the left, the same picture pulled apart into pixels of the three
+// pass colours on the right, and the wipe between them, with its knob in the page's accent colour.
+// Pixel art on an 8 x 8 grid (lib/mark.ts); keep it at multiples of 8 px so every cell is crisp.
+
+const RECTS = markRects();
+
+export default function Mark({ size = 24, title }: { size?: number; title?: string }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox={`0 0 ${MARK_GRID} ${MARK_GRID}`}
+      shapeRendering="crispEdges"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
       className="mark"
     >
-      <circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 0.75v22.5M0.75 12h22.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 12V4.75A7.25 7.25 0 0 1 19.25 12Z" fill="var(--c)" style={{ mixBlendMode: 'multiply' }} />
-      <path d="M12 12h7.25A7.25 7.25 0 0 1 12 19.25Z" fill="var(--m)" style={{ mixBlendMode: 'multiply' }} />
-      <path d="M12 12v7.25A7.25 7.25 0 0 1 4.75 12Z" fill="var(--y)" style={{ mixBlendMode: 'multiply' }} />
+      {RECTS.map(({ x, y, w, kind }) => (
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={w}
+          height={1}
+          className={kind === 'wipe' ? 'mark-wipe' : undefined}
+          fill={kind === 'ink' ? 'currentColor' : kind === 'wipe' ? 'var(--wipe-colour)' : PASS_COLOURS[kind]}
+        />
+      ))}
     </svg>
   );
 }

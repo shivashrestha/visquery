@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Halftone from '@/components/Halftone';
+import PassArt from '@/components/PassArt';
 import RevealText from '@/components/motion/RevealText';
 import type { Plate } from '@/lib/plates';
 import { getVerb } from '@/lib/verbs';
@@ -26,7 +26,7 @@ export function PlateHeader({ plate }: { plate: Plate }) {
         <p className="plate-task">{plate.task}</p>
         <p className="plate-summary">{plate.summary}</p>
       </div>
-      <Halftone art={plate.art} alt="" className="plate-head-art" />
+      <PassArt src={`/samples/${plate.art.sample}`} focus={plate.art.focus} pass={plate.art.pass} alt="" className="plate-head-art" />
     </section>
   );
 }

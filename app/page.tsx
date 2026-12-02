@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import DeviceCard from '@/components/DeviceCard';
+import JsonLd from '@/components/JsonLd';
 import Paths from '@/components/home/Paths';
+import PlanBand from '@/components/home/PlanBand';
 import Story from '@/components/home/Story';
 import Tools from '@/components/home/Tools';
 import { LAYERS } from '@/lib/layers';
+import { SITE_DESCRIPTION, pageMeta, website } from '@/lib/seo';
+
+export const metadata: Metadata = pageMeta({ path: '/', description: SITE_DESCRIPTION });
 
 const LAYER_NOTES: Record<(typeof LAYERS)[number]['id'], string> = {
   play: 'Use the tool on your own pictures.',
@@ -14,8 +20,10 @@ const LAYER_NOTES: Record<(typeof LAYERS)[number]['id'], string> = {
 export default function Home() {
   return (
     <>
+      <JsonLd data={website(SITE_DESCRIPTION)} />
       <Story />
       <Tools />
+      <PlanBand />
       <Paths />
 
       <section id="how" className="home-band" aria-labelledby="how-title">

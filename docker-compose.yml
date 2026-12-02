@@ -1,0 +1,68 @@
+# VisQuery services on the VPS. The site itself is static and deploys separately (Vercel); it calls
+# the API at NEXT_PUBLIC_API_URL and the studio at NEXT_PUBLIC_STUDIO_URL. Put a reverse proxy with
+# TLS in front of both (see README).
+#
+#   cp server/.env.example server/.env   # then fill it in
+#   cp studio/.env.example studio/.env
+#   docker compose up -d --build
+
+name: visquery
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: visquery-api:latest
+    env_file: server/.env
+    ports:
+      # Loopback only: the reverse proxy on the host forwards api.visquery.com here.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  studio:
+    # Picture processing with no ML models: cut-out edge refinement, palettes, exports, batches.
+    build: studio
+    image: visquery-studio:latest
+    env_file: studio/.env
+    environment:
+      STUDIO_TMP: /tmp/studio
+    ports:
+      # Loopback only: the reverse proxy forwards studio.visquery.com here.
+      - "127.0.0.1:8090:8090"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # Batch uploads and results live in memory only and are deleted after STUDIO_JOB_TTL.
+      - /tmp:size=600m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

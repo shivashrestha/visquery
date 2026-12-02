@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDevice } from '@/components/DeviceCard';
 import Dropzone from '@/components/Dropzone';
@@ -27,7 +28,7 @@ interface Photo {
 }
 
 type Matte = Extract<MatteResponse, { type: 'cut' }>;
-type Background = 'checker' | 'white' | 'black' | 'magenta' | 'blur';
+type Background = 'checker' | 'white' | 'black' | 'green' | 'blur';
 
 interface Trial {
   photoId: string;
@@ -46,7 +47,7 @@ const BACKGROUNDS: { key: Background; label: string }[] = [
   { key: 'checker', label: 'transparent' },
   { key: 'white', label: 'white' },
   { key: 'black', label: 'black' },
-  { key: 'magenta', label: 'magenta' },
+  { key: 'green', label: 'key green' },
   { key: 'blur', label: 'portrait blur' },
 ];
 const SOFT_LO = 13; // alpha 0.05
@@ -98,7 +99,7 @@ function paintBackground(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w
     ctx.drawImage(img, 0, 0, w, h);
     ctx.filter = 'none';
   } else {
-    ctx.fillStyle = bg === 'white' ? '#ffffff' : bg === 'black' ? '#16171d' : '#e6007e';
+    ctx.fillStyle = bg === 'white' ? '#ffffff' : bg === 'black' ? '#000000' : '#00b140';
     ctx.fillRect(0, 0, w, h);
   }
 }
@@ -344,6 +345,10 @@ export default function CutOut() {
   return (
     <>
       <Layer id="play">
+        <p className="plate-handoff small">
+          This plate compares two models. To finish a cut-out for real, with a brush, full-size export and clean edges, use the{' '}
+          <Link href="/studio/cut-out">Pro cut-out</Link> in the Studio.
+        </p>
         {status === 'ready' && <ModelSwitch storageKey={CONSENT_KEY} current={choice} options={gateOptions} />}
         {status !== 'ready' ? (
           <ModelGate
@@ -488,7 +493,7 @@ export default function CutOut() {
                         </div>
                         <div className="stat">
                           <b className="accent-text">{pct(s.soft)}</b>
-                          <span className="label">soft edge (magenta)</span>
+                          <span className="label">soft edge (green)</span>
                         </div>
                       </>
                     );
@@ -496,7 +501,7 @@ export default function CutOut() {
                 </div>
                 <p className="small muted" style={{ margin: 0 }}>
                   {MATTE_MODELS[model].name} ({MATTE_MODELS[model].kind}) saw the photo at {MATTE_MODELS[model].input}. The
-                  magenta band is every pixel the model left partly transparent. MODNet was trained only on people, so on a
+                  green band is every pixel the model left partly transparent. MODNet was trained only on people, so on a
                   building it often has no idea what the subject is. BiRefNet was trained on a dichotomous segmentation set
                   of very fine structures, and works at 1024 pixels with a second pass that looks back at the full-resolution
                   image to sharpen edges.
@@ -665,9 +670,9 @@ function MatteView({ matte }: { matte: Matte }) {
     for (let i = 0; i < matte.alpha.length; i++) {
       const a = matte.alpha[i];
       const soft = a > SOFT_LO && a < SOFT_HI;
-      px.data[i * 4] = soft ? 230 : a;
-      px.data[i * 4 + 1] = soft ? 0 : a;
-      px.data[i * 4 + 2] = soft ? 126 : a;
+      px.data[i * 4] = soft ? 0 : a;
+      px.data[i * 4 + 1] = soft ? 177 : a;
+      px.data[i * 4 + 2] = soft ? 64 : a;
       px.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(px, 0, 0);

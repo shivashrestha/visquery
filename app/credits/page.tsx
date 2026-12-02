@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import DocPage from '@/components/DocPage';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  image: 'site',
+  path: '/credits',
   title: 'Credits and licences',
   description: 'The open models, libraries and data VisQuery is built on, with their licences.',
-};
+});
 
 const MODELS = [
   ['CLIP ViT-B/32', 'OpenAI, via Xenova/clip-vit-base-patch32', 'MIT', 'Sort photos, select and search, check captions'],
@@ -12,6 +15,7 @@ const MODELS = [
   ['Depth Anything V2 Small', 'Yang et al., via onnx-community', 'Apache-2.0', 'Turn a photo into 3D'],
   ['MODNet', 'Ke et al., via Xenova/modnet', 'Apache-2.0', 'Remove a background'],
   ['BiRefNet lite', 'Zheng et al., via onnx-community', 'MIT', 'Remove a background'],
+  ['BiRefNet lite 512', 'Zheng et al., via studioludens/birefnet-lite-512', 'MIT', 'Studio: Pro cut-out'],
   ['SmolVLM-256M-Instruct', 'Hugging Face', 'Apache-2.0', 'Check an AI caption'],
   ['all-MiniLM-L6-v2', 'sentence-transformers, via Xenova', 'Apache-2.0', 'Find new vision research'],
 ];
@@ -23,7 +27,13 @@ const LIBS = [
   ['Spark', 'World Labs', 'MIT'],
   ['Motion', 'Motion Division', 'MIT'],
   ['Next.js and React', 'Vercel and Meta', 'MIT'],
-  ['Archivo', 'Omnibus-Type', 'SIL Open Font License'],
+  ['Ollama (job planner, on VisQuery’s server)', 'Ollama', 'MIT'],
+  ['Hono (VisQuery API)', 'Yusuke Wada and contributors', 'MIT'],
+  ['FastAPI (studio server)', 'Sebastián Ramírez and contributors', 'MIT'],
+  ['Pillow (studio server)', 'Jeffrey A. Clark and contributors', 'MIT-CMU'],
+  ['OpenCV (studio server)', 'OpenCV team', 'Apache-2.0'],
+  ['NumPy (studio server)', 'NumPy developers', 'BSD-3-Clause'],
+  ['Funnel Display and Funnel Sans', 'NoirBlancRouge', 'SIL Open Font License'],
   ['JetBrains Mono', 'JetBrains', 'SIL Open Font License'],
 ];
 
