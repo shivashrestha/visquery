@@ -234,9 +234,10 @@ kbd {
   font: 750 1.2rem/1 var(--display); letter-spacing: -0.03em;
 }
 .wordmark:hover { color: inherit; }
-.mark { flex: none; width: 20px; height: 20px; }
-.mark-wipe { transition: transform 600ms var(--ease); }
-.wordmark:hover .mark-wipe { transform: translateX(-4px); }
+.mark { flex: none; width: 24px; height: 24px; }
+/* the knob slides one pixel left on hover (transform units are the mark's own 8 x 8 grid) */
+.mark-wipe { transition: transform 400ms steps(2, jump-none); }
+.wordmark:hover .mark-wipe { transform: translateX(-1px); }
 @media (prefers-reduced-motion: reduce) { .wordmark:hover .mark-wipe { transform: none; } }
 .primary-nav { display: flex; align-items: center; gap: 0.15rem; }
 .nav-link {

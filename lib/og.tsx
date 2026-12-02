@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { PASS_COLOURS, markRects } from './mark';
 import type { Verb } from './verbs';
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -51,8 +52,16 @@ export async function ogImage(opts: { sample: string; verb?: Verb; title: string
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, padding: '64px 64px 56px 80px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, fontWeight: 800, letterSpacing: -1 }}>
-            <div style={{ display: 'flex', width: 30, height: 30, border: '3px solid #000' }}>
-              <div style={{ width: 12, height: 24, background: '#000' }} />
+            <div style={{ display: 'flex', position: 'relative', width: 32, height: 32 }}>
+              {markRects().map(({ x, y, w, kind }) => (
+                <div
+                  key={`${x}-${y}`}
+                  style={{
+                    position: 'absolute', left: x * 4, top: y * 4, width: w * 4, height: 4,
+                    background: kind === 'ink' ? '#000' : kind === 'wipe' ? (v?.bg ?? PASS_COLOURS.read) : PASS_COLOURS[kind],
+                  }}
+                />
+              ))}
             </div>
             VisQuery
           </div>
