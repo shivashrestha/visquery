@@ -29,7 +29,7 @@ const SUGGESTIONS = [
 // the right page.
 const PLATE_SLUGS = PLATES.map((p) => p.slug).join('|');
 const PATH = new RegExp(
-  String.raw`(\/(?:studio(?:[/-][a-z-]+)?|plates\/[a-z0-9-]+|privacy|about|credits|(?:${PLATE_SLUGS})))(?=[\s.,;:)!?]|$)`,
+  String.raw`(\/(?:studio(?:[/-][a-z-]+)?|plates\/[a-z0-9-]+|privacy|cookies|about|credits|(?:${PLATE_SLUGS})))(?=[\s.,;:)!?]|$)`,
   'g',
 );
 const fullPath = (p: string) =>

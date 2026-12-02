@@ -1,6 +1,6 @@
 import RevealText from '@/components/motion/RevealText';
 
-/** Layout for plain reading pages (about, privacy, credits). */
+/** Layout for plain reading pages (about, privacy, cookies, credits). */
 export default function DocPage({
   title,
   lede,
