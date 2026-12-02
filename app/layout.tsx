@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from 'next/font/google';
 import Masthead from '@/components/Masthead';
 import Providers from '@/components/Providers';
+import StorageNotice from '@/components/StorageNotice';
 import SiteFooter from '@/components/SiteFooter';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 import './globals.css';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
         </Providers>
         <SiteFooter />
+        <StorageNotice />
       </body>
     </html>
   );
