@@ -30,6 +30,12 @@ const STORED: { name: string; where: string; why: string; kept: string }[] = [
     kept: 'Until you choose Stop sending in that tool.',
   },
   {
+    name: 'site:notice:storage',
+    where: 'Local storage',
+    why: 'That you closed the note about cookies, so it is not shown again.',
+    kept: 'Until you clear this site’s data.',
+  },
+  {
     name: 'transformers-cache',
     where: 'Cache storage',
     why: 'Model files you chose to download, so the next visit does not download them again. They can be hundreds of megabytes.',
@@ -41,7 +47,7 @@ export default function Cookies() {
   return (
     <DocPage
       title="Cookies and storage"
-      lede="VisQuery sets no cookies and runs no analytics, advertising or tracking. It keeps a few things in your browser, each because you asked for it."
+      lede="VisQuery sets no cookies and runs no analytics, advertising or tracking. Its tools run on your device, and it keeps a few things in your browser, each because you asked for it."
       updated="2 December 2026"
     >
       <section>
@@ -50,6 +56,23 @@ export default function Cookies() {
           No page on visquery.com, and neither of VisQuery&rsquo;s servers, sets a cookie. There are no analytics, no
           advertising, no social buttons and no embedded content from other sites that could set their own. That is why
           there is no cookie banner: there is nothing to accept or refuse.
+        </p>
+      </section>
+      <section>
+        <h2>Your device does the work</h2>
+        <p>
+          The tools run AI models in your browser, on your device&rsquo;s graphics chip (WebGPU) or processor. Your
+          pictures and the model&rsquo;s working data stay in the tab&rsquo;s memory and are gone when you close it.
+        </p>
+        <p>
+          To offer models your device can run, the site checks once per visit whether WebGPU is available, roughly how
+          much memory and how many processor cores the device has, and the name of its graphics chip. That check runs in
+          your browser and its result is never sent anywhere.
+        </p>
+        <p>
+          A model is downloaded only after you choose it and press <i>Load model</i>; the tool shows its size first.
+          Your browser then keeps the files (see <code>transformers-cache</code> below) so the next visit does not
+          download them again.
         </p>
       </section>
       <section>
@@ -93,8 +116,9 @@ export default function Cookies() {
         <p>
           European rules (the ePrivacy Directive, applied in France by the CNIL) require consent before a site stores or
           reads information on your device, except when it is strictly necessary for a service you explicitly asked for.
-          Everything listed above falls under that exception: it is used only for the feature you chose, never for
-          measuring audiences or profiling, and never shared.
+          Everything on this page falls under that exception, including the model cache and the device check: each is
+          used only to run the tool you chose, never to measure audiences, profile or recognise you, and nothing is
+          shared.
         </p>
         <p>If VisQuery ever adds anything that needs your consent, it will ask first and update this page.</p>
       </section>

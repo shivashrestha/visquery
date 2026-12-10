@@ -4,6 +4,7 @@
 // and where it runs, before fetching a single byte of weights. The choice can be remembered
 // (it then loads straight away on the next visit), and a remembered load can be cancelled.
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 export interface GateOption {
@@ -92,6 +93,10 @@ export default function ModelGate(props: {
           {error && <span className="small bad">Could not load: {error}</span>}
         </div>
       )}
+      <p className="small muted">
+        The model runs on your device. Its files are kept in your browser&rsquo;s cache so the next visit is fast;{' '}
+        <Link href="/cookies">see how to remove them</Link>.
+      </p>
     </div>
   );
 }
