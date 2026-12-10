@@ -18,6 +18,14 @@ def test_health():
     assert client.get('/health').json()['ok'] is True
 
 
+def test_search_engines_are_kept_out():
+    r = client.get('/robots.txt')
+    assert r.status_code == 200
+    assert 'Disallow: /' in r.text
+    for path in ('/health', '/', '/no-such-page'):
+        assert client.get(path).headers['x-robots-tag'] == 'noindex, nofollow'
+
+
 def test_cutout_refine_returns_transparent_png(scene):
     rgb, mask = scene
     r = client.post(

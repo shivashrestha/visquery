@@ -17,7 +17,7 @@ from typing import Annotated
 import anyio
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 
 from . import batch, config, export, images, palette
 
@@ -92,6 +92,14 @@ async def guard(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware('http')
+async def noindex(request: Request, call_next):
+    """A service, not pages: keep search engines out (Search Console covers every subdomain)."""
+    response = await call_next(request)
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
 @app.exception_handler(images.ImageError)
 async def image_error(_: Request, e: images.ImageError):
     return JSONResponse({'error': str(e)}, e.status)
@@ -146,6 +154,11 @@ def _attachment(name: str) -> dict:
 @app.get('/health')
 def health():
     return {'ok': True, 'workers': config.WORKERS, 'maxUploadMb': config.MAX_UPLOAD_MB, 'batchMaxFiles': config.BATCH_MAX_FILES}
+
+
+@app.get('/robots.txt')
+def robots():
+    return PlainTextResponse('User-agent: *\nDisallow: /\n')
 
 
 @app.post('/cutout/refine')

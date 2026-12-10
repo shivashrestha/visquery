@@ -2,6 +2,7 @@
 // browser and never call this service.
 //
 //   GET  /health  which features are on
+//   GET  /robots.txt  keeps search engines out (every response also says noindex)
 //   POST /plan    { brief } -> Plan, written by the Ollama model, keyword planner as fallback
 //   POST /chat    { messages, page } -> streamed plain-text answer from the Ollama model
 //   GET  /radar   newest arXiv papers for the Research Radar (daily, with snapshot fallback)
@@ -34,6 +35,13 @@ const app = new Hono<{ Bindings: HttpBindings }>();
 
 app.use('*', secureHeaders({ crossOriginResourcePolicy: 'cross-origin' }));
 app.use('*', cors({ origin: ORIGINS, allowMethods: ['GET', 'POST', 'OPTIONS'], allowHeaders: ['Content-Type'], maxAge: 86400 }));
+// An API, not pages: keep search engines out (Search Console covers every subdomain of the site).
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Robots-Tag', 'noindex, nofollow');
+});
+
+app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
 
 app.get('/health', (c) =>
   c.json({
